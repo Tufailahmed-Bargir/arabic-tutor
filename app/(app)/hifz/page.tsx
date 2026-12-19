@@ -29,8 +29,9 @@ export default function HifzPage() {
           Hifz checker
         </h1>
         <p className="text-muted-foreground text-sm">
-          Choose a passage and recite it from memory. Words appear as you get
-          them right; mistakes and skipped words are marked.
+          Choose a passage and recite it from memory. Follow the highlighted
+          word as you recite. The checker compares recognized Arabic words, so
+          it cannot grade tajweed or short vowels.
         </p>
       </header>
       <HifzClient />

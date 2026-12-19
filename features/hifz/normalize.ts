@@ -26,7 +26,7 @@ export function normalizeQuranic(text: string): string {
 
 /** Splits text into normalised words. */
 export function tokenize(text: string): string[] {
-  const normalized = normalizeQuranic(text);
+  const normalized = normalizeQuranic(text.replace(/[،؛؟,.!?\n]/g, " "));
   return normalized ? normalized.split(" ") : [];
 }
 

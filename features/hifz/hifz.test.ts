@@ -333,3 +333,59 @@ describe("disconnected letters (muqatta'at)", () => {
     expect([...found].sort()).toEqual([...MUQATTAAT_IDS].sort());
   });
 });
+describe("recitation safeguards", () => {
+  test("alignment tolerates recognition errors without giving them credit", () => {
+    expect(statuses("لم يلد ولم يولد", "لم يلد ولم يلد")).toEqual([
+      "correct",
+      "correct",
+      "correct",
+      "wrong",
+    ]);
+    expect(statuses("مالك يوم الدين", "ملك يوم الدين")).toEqual([
+      "wrong",
+      "correct",
+      "correct",
+    ]);
+    expect(statuses("الرحمن الرحيم", "الرحيم الرحيم")).toEqual([
+      "wrong",
+      "correct",
+    ]);
+  });
+  test("a short word cannot disappear inside a fuzzy split", () => {
+    expect(statuses("الله هو", "الله")).toEqual(["correct", "skipped"]);
+  });
+  test("punctuation separates recognized words", () =>
+    expect(tokenize("قل،هو الله")).toEqual(["قل", "هو", "الله"]));
+  test("stopping after an unrelated word does not mark the rest skipped", () => {
+    const words = surahWords(load(112), 1, 1);
+    const forms = expectedForms(words);
+    const partial = applyFinal(
+      createSession(words.length),
+      forms,
+      "قل خطأ",
+    ).session;
+    const result = summarize(words, finishSession(partial, forms));
+    expect(result.unreached).toBeGreaterThanOrEqual(2);
+    expect(result.ayahOutcomes).toEqual([]);
+  });
+});
+test("a new word inside a phrase is flagged while a restart is tolerated", () => {
+  expect(statuses("قل هو الله احد", "قل هو رب الله احد")).toContain("wrong");
+  expect(statuses("قل هو الله احد", "قل هو هو الله احد")).toEqual([
+    "correct",
+    "correct",
+    "correct",
+    "correct",
+  ]);
+});
+test("all 114 surahs have complete ayat and usable recognition targets", () => {
+  for (const { id, ayahs } of SURAHS) {
+    const file = load(id);
+    expect(file.ayahs).toHaveLength(ayahs);
+    const words = surahWords(file, 1, ayahs);
+    expect(words.filter((w) => w.ayahEnd)).toHaveLength(ayahs);
+    expect(words.filter((w) => !matchForm(w.imlaei)).map((w) => w.id)).toEqual(
+      [],
+    );
+  }
+});

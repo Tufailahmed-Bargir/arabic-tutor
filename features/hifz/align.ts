@@ -17,8 +17,8 @@ export interface Alignment {
   consumed: number;
 }
 
-/** A heard word at least this similar to the expected one counts as recited correctly. */
-export const CORRECT_SIMILARITY = 0.7;
+// Similarity helps locate substitutions. Only an exact normalized form earns credit.
+const CLOSE_MATCH = 0.7;
 
 // Scores are maximised. A matched word earns up to +1 and a wrong one costs up to -1. Skipping an
 // expected word costs more than a wrong word, so a heard word in its slot reads as a mistake rather
@@ -54,7 +54,7 @@ function formSimilarity(heard: string, form: ExpectedForm): number {
 const MAX_MERGE = 5;
 
 function pairScore(similarity: number): number {
-  return similarity >= CORRECT_SIMILARITY ? similarity : -1 + 0.2 * similarity;
+  return similarity >= CLOSE_MATCH ? similarity : -1 + 0.2 * similarity;
 }
 
 const Op = {
@@ -120,17 +120,19 @@ export function alignWords(
       let joinedHeard = h;
       for (let take = 2; take <= Math.min(MAX_MERGE, i); take++) {
         joinedHeard = (heard[i - take] ?? "") + joinedHeard;
+        if (
+          typeof e === "string" ? joinedHeard !== e : !e.includes(joinedHeard)
+        )
+          continue;
         const merge =
-          (score[at(i - take, j - 1)] ?? 0) +
-          pairScore(formSimilarity(joinedHeard, e)) +
-          REGROUP * (take - 1);
+          (score[at(i - take, j - 1)] ?? 0) + 1 + REGROUP * (take - 1);
         if (merge > best) [best, bestOp, bestTake] = [merge, Op.Merge, take];
       }
       if (j >= 2) {
         const joined = primary(expected[j - 2] ?? "") + primary(e);
         const split =
           (score[at(i - 1, j - 2)] ?? 0) +
-          2 * pairScore(wordSimilarity(h, joined)) +
+          (h === joined ? 2 : -Infinity) +
           REGROUP;
         if (split > best) [best, bestOp] = [split, Op.Split];
       }
@@ -163,7 +165,7 @@ export function alignWords(
       const words = heard.slice(i - take, i);
       const similarity = formSimilarity(words.join(""), expected[j - 1] ?? "");
       results[j - 1] = {
-        status: similarity >= CORRECT_SIMILARITY ? "correct" : "wrong",
+        status: similarity === 1 ? "correct" : "wrong",
         heard: words.join(" "),
       };
       i -= take;
@@ -172,8 +174,7 @@ export function alignWords(
       const h = heard[i - 1] ?? "";
       const joined =
         primary(expected[j - 2] ?? "") + primary(expected[j - 1] ?? "");
-      const status =
-        wordSimilarity(h, joined) >= CORRECT_SIMILARITY ? "correct" : "wrong";
+      const status = h === joined ? "correct" : "wrong";
       results[j - 1] = { status, heard: h };
       results[j - 2] = { status, heard: h };
       i -= 1;
@@ -182,7 +183,21 @@ export function alignWords(
       results[j - 1] = { status: "skipped", heard: null };
       j -= 1;
     } else if (step === Op.Extra) {
-      i -= 1;
+      // Keep unrelated insertions next to the following word, but allow repeats.
+      const end = i;
+      while (i > 0 && op[at(i, j)] === Op.Extra) i--;
+      const length = end - i;
+      const extra = heard.slice(i, end);
+      const repeated =
+        extra.every((word, k) => word === heard[i - length + k]) ||
+        extra.every((word, k) => word === heard[end + k]);
+      const following = results[j];
+      if (!repeated && following?.status === "correct") {
+        results[j] = {
+          status: "wrong",
+          heard: [...extra, following.heard].join(" "),
+        };
+      }
     } else {
       break;
     }

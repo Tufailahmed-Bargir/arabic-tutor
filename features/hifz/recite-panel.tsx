@@ -34,48 +34,63 @@ export function RecitePanel({
   const [summary, setSummary] = useState<HifzSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const assisted = useRef(false);
+  const [practice, setPractice] = useState(false);
+  const [hint, setHint] = useState<number | null>(null);
+  function assist() {
+    assisted.current = true;
+    setPractice(true);
+  }
   function complete(session: HifzSession) {
     const result = summarize(words, session);
     setSummary(result);
     setPeek(true);
+    if (assisted.current || !result.ayahOutcomes.length) return;
     progressActions.recordHifz(passage.surah, result.ayahOutcomes);
-    const reached = result.correct + result.wrong + result.skipped;
-    if (reached === 0) return;
-    if (result.accuracy === 100 && result.unreached === 0) {
-      toast.success("Flawless recitation. Progress saved.");
-    } else {
-      toast.success(`${result.accuracy}% accurate. Progress saved.`);
-    }
+    const count = result.ayahOutcomes.length;
+    toast.success(
+      count + " complete " + (count === 1 ? "ayah" : "ayat") + " recorded.",
+    );
   }
 
-  const { session, interim, heard, status, start, stop } = useRecitation({
-    words,
-    onComplete: complete,
-    onError: (message) => {
-      setError(message);
-      toast.error(message);
-    },
-  });
+  const { session, interim, heard, status, start, stop, pause, resume } =
+    useRecitation({
+      words,
+      onComplete: complete,
+      onError: (message) => {
+        setError(message);
+        toast.error(message);
+      },
+    });
 
   // Start listening as soon as the passage opens; the user pressed "Start reciting" to get here.
-  const started = useRef(false);
   useEffect(() => {
-    if (started.current) return;
-    started.current = true;
     void start();
   }, [start]);
 
+  useEffect(() => {
+    if (summary)
+      document
+        .getElementById("hifz-summary-title")
+        ?.scrollIntoView({ block: "center" });
+  }, [summary]);
   const tentative = useMemo(() => new Set(interim), [interim]);
   const listening = status === "listening";
   const mistakes = session.results.filter(
     (r) => r && r.status !== "correct",
   ).length;
   const settled = session.cursor;
+  const position = Math.max(settled, (interim.at(-1) ?? -1) + 1);
+  const currentWord = words[position];
+  const paused = status === "paused";
+  const busy = status === "starting" || status === "stopping";
+  const unfinished = words[settled];
 
   function begin() {
     setError(null);
     setSummary(null);
     setPeek(false);
+    setHint(null);
     void start();
   }
 
@@ -104,15 +119,45 @@ export function RecitePanel({
           Peek
           <Switch
             checked={peek}
-            onCheckedChange={setPeek}
+            onCheckedChange={(value) => {
+              if (value && !summary) assist();
+              setPeek(value);
+            }}
             aria-label="Show the whole passage"
           />
         </label>
       </div>
 
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <span>
+          {practice
+            ? "Assisted practice · progress won’t be saved"
+            : summary
+              ? summary.ayahOutcomes.length === 1
+                ? "1 complete ayah recorded"
+                : summary.ayahOutcomes.length + " complete ayat recorded"
+              : "Memory check · using a hint or Peek makes this practice"}
+        </span>
+        {!summary && (
+          <Button variant="ghost" size="sm" onClick={onChangePassage}>
+            Change passage
+          </Button>
+        )}
+      </div>
+      {error && (
+        <p role="alert" className="text-destructive text-sm">
+          {error}
+        </p>
+      )}
       {summary && (
         <Summary
           summary={summary}
+          onPractice={(ayah) => onRetry({ ...passage, from: ayah, to: ayah })}
+          onResume={
+            unfinished && settled > 0
+              ? () => onRetry({ ...passage, from: unfinished.ayah })
+              : undefined
+          }
           onRetryFromMistake={
             summary.firstMistake
               ? () =>
@@ -132,38 +177,77 @@ export function RecitePanel({
           words={words}
           results={session.results}
           tentative={tentative}
-          cursor={listening ? settled : null}
+          cursor={listening || paused ? position : null}
+          hint={summary ? null : hint}
           peek={peek}
         />
       </div>
 
       {status !== "done" && (
         <div className="bg-background/95 sticky bottom-20 z-30 space-y-3 rounded-2xl border p-3 shadow-lg backdrop-blur md:bottom-4">
+          {(listening || paused) && (
+            <div className="flex flex-wrap items-center justify-between gap-1 text-sm">
+              <span>
+                {currentWord
+                  ? "Ayah " +
+                    currentWord.ayah +
+                    " · Word " +
+                    currentWord.position
+                  : "Waiting for confirmation"}
+              </span>
+              <div className="flex gap-1">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={!currentWord || peek}
+                  onClick={() => {
+                    assist();
+                    setHint(position);
+                  }}
+                >
+                  Word hint
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setError(null);
+                    if (paused) void resume();
+                    else void pause();
+                  }}
+                >
+                  {paused ? "Resume" : "Pause"}
+                </Button>
+              </div>
+            </div>
+          )}
           <div className="flex items-center gap-3">
             <Button
               type="button"
               size="lg"
               variant={listening ? "destructive" : "default"}
               className="h-12 shrink-0 px-5"
-              onClick={listening ? () => void stop() : begin}
-              disabled={status === "starting"}
+              onClick={listening || paused ? () => void stop() : begin}
+              disabled={busy}
               aria-pressed={listening}
             >
-              {status === "starting" ? (
+              {busy ? (
                 <LoaderCircle className="animate-spin" aria-hidden />
-              ) : listening ? (
+              ) : listening || paused ? (
                 <Square aria-hidden />
               ) : (
                 <Mic aria-hidden />
               )}
-              {status === "starting"
-                ? "Starting…"
-                : listening
+              {busy
+                ? status === "starting"
+                  ? "Starting…"
+                  : "Finishing…"
+                : listening || paused
                   ? "Finish"
                   : "Start reciting"}
             </Button>
             <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-2 text-sm font-medium">
+              <p className="flex flex-wrap items-center gap-1 text-sm font-medium">
                 {listening && (
                   <span className="relative flex size-2.5" aria-hidden>
                     <span className="absolute inline-flex size-full animate-ping rounded-full bg-red-500 opacity-60" />
@@ -174,9 +258,13 @@ export function RecitePanel({
                   ? "Listening"
                   : status === "starting"
                     ? "Waiting for the microphone"
-                    : "Ready"}
+                    : paused
+                      ? "Paused"
+                      : status === "stopping"
+                        ? "Checking"
+                        : "Ready"}
                 <span className="text-muted-foreground font-normal tabular-nums">
-                  · {settled}/{words.length}
+                  · {position}/{words.length}
                   {mistakes > 0 && (
                     <span className="text-red-600 dark:text-red-400">
                       {" "}
@@ -198,11 +286,7 @@ export function RecitePanel({
               </p>
             </div>
           </div>
-          {error && (
-            <p role="alert" className="text-destructive text-sm">
-              {error}
-            </p>
-          )}
+
           <p className="sr-only" aria-live="polite">
             {mistakes > 0 ? `${mistakes} mistakes so far` : ""}
           </p>

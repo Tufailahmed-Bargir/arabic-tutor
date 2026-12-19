@@ -152,10 +152,12 @@ export function streamArabic(handlers: StreamHandlers): ArabicStream | null {
 
   recognition.onresult = (event) => {
     let interim = "";
-    for (let i = event.resultIndex; i < event.results.length; i++) {
+    // Earlier non-final entries can remain unchanged while a later one updates.
+    for (let i = 0; i < event.results.length; i++) {
       const result = event.results[i];
       const text = result?.[0]?.transcript ?? "";
       if (result?.isFinal) {
+        if (i < event.resultIndex) continue;
         const clean = text.trim().replace(/\s+/g, " ");
         const repeated =
           lastFinal !== "" &&

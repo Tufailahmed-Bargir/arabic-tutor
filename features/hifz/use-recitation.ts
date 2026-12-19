@@ -14,7 +14,8 @@ import {
 } from "./session";
 import type { QuranWord } from "./types";
 
-export type RecitationStatus = "idle" | "starting" | "listening" | "done";
+export type RecitationStatus =
+  "idle" | "starting" | "listening" | "paused" | "stopping" | "done";
 
 const MISTAKE_BUZZ_MS = 35;
 
@@ -68,6 +69,7 @@ export function useRecitation({
   const sessionRef = useRef(session);
   const streamRef = useRef<ArabicStream | null>(null);
   const finishingRef = useRef(false);
+  const generation = useRef(0);
   const callbacks = useRef({ onComplete, onError });
   useEffect(() => {
     callbacks.current = { onComplete, onError };
@@ -78,76 +80,102 @@ export function useRecitation({
     setSession(next);
   }, []);
 
-  const finish = useCallback(async () => {
-    if (finishingRef.current) return;
-    finishingRef.current = true;
-    const stream = streamRef.current;
-    streamRef.current = null;
-    await stream?.stop();
-    const settled = finishSession(sessionRef.current, forms);
-    update(settled);
-    setInterim([]);
-    setStatus("done");
-    callbacks.current.onComplete(settled);
-  }, [forms, update]);
+  const finish = useCallback(
+    async (pause = false) => {
+      if (finishingRef.current) return;
+      finishingRef.current = true;
+      const run = generation.current;
+      setStatus("stopping");
+      const stream = streamRef.current;
+      streamRef.current = null;
+      await stream?.stop();
+      if (run !== generation.current) return;
+      generation.current++;
+      setInterim([]);
+      if (pause && !isFinished(sessionRef.current)) {
+        finishingRef.current = false;
+        setStatus("paused");
+        return;
+      }
+      const settled = finishSession(sessionRef.current, forms);
+      update(settled);
+      setStatus("done");
+      callbacks.current.onComplete(settled);
+    },
+    [forms, update],
+  );
 
-  const start = useCallback(async () => {
-    setStatus("starting");
-    const micError = await ensureMicrophone();
-    if (micError) {
-      setStatus("idle");
-      callbacks.current.onError(micError);
-      return;
-    }
+  const start = useCallback(
+    async (resume = false) => {
+      const run = ++generation.current;
+      setStatus("starting");
+      const micError = await ensureMicrophone();
+      if (run !== generation.current) return;
+      if (micError) {
+        setStatus(resume ? "paused" : "idle");
+        callbacks.current.onError(micError);
+        return;
+      }
 
-    finishingRef.current = false;
-    update(createSession(words.length));
-    setInterim([]);
-    setHeard("");
+      finishingRef.current = false;
+      if (!resume) update(createSession(words.length));
+      setInterim([]);
+      setHeard("");
 
-    const stream = streamArabic({
-      onFinal(text) {
-        setHeard(text);
-        const { session: next, newMistakes } = applyFinal(
-          sessionRef.current,
-          forms,
-          text,
-        );
-        update(next);
-        setInterim([]);
-        if (newMistakes > 0) navigator.vibrate?.(MISTAKE_BUZZ_MS);
-        if (isFinished(next)) void finish();
-      },
-      onInterim(text) {
-        if (text) setHeard(text);
-        setInterim(text ? previewInterim(sessionRef.current, forms, text) : []);
-      },
-      onError(error) {
-        streamRef.current = null;
-        callbacks.current.onError(ERROR_MESSAGES[error] ?? FALLBACK_ERROR);
-        // Keep what was already recited: show its summary rather than discarding it.
-        if (sessionRef.current.cursor > 0) {
-          void finish();
-        } else {
-          setStatus("idle");
+      let failed = false;
+      const stream = streamArabic({
+        onFinal(text) {
+          if (run !== generation.current) return;
+          setHeard(text);
+          const { session: next, newMistakes } = applyFinal(
+            sessionRef.current,
+            forms,
+            text,
+          );
+          update(next);
           setInterim([]);
-        }
-      },
-    });
-    if (!stream) {
-      setStatus("idle");
-      callbacks.current.onError(
-        "Your browser can't recognise speech. Use Chrome, Edge or Safari.",
-      );
-      return;
-    }
-    streamRef.current = stream;
-    setStatus("listening");
-  }, [finish, forms, update, words.length]);
+          if (newMistakes > 0) navigator.vibrate?.(MISTAKE_BUZZ_MS);
+          if (isFinished(next)) void finish();
+        },
+        onInterim(text) {
+          if (run !== generation.current) return;
+          if (text) setHeard(text);
+          setInterim(
+            text ? previewInterim(sessionRef.current, forms, text) : [],
+          );
+        },
+        onError(error) {
+          if (run !== generation.current || finishingRef.current) return;
+          failed = true;
+          streamRef.current = null;
+          callbacks.current.onError(ERROR_MESSAGES[error] ?? FALLBACK_ERROR);
+          // Keep what was already recited: show its summary rather than discarding it.
+          if (sessionRef.current.cursor > 0) {
+            void finish();
+          } else {
+            setStatus("idle");
+            setInterim([]);
+          }
+        },
+      });
+      if (failed || run !== generation.current) return;
+      if (!stream) {
+        setStatus("idle");
+        callbacks.current.onError(
+          "Your browser can't recognise speech. Use Chrome, Edge or Safari.",
+        );
+        return;
+      }
+      streamRef.current = stream;
+      setStatus("listening");
+    },
+    [finish, forms, update, words.length],
+  );
 
   // Release the microphone when the passage changes or the page closes.
   useEffect(
     () => () => {
+      generation.current++;
       finishingRef.current = true;
       void streamRef.current?.stop();
       streamRef.current = null;
@@ -155,5 +183,14 @@ export function useRecitation({
     [words],
   );
 
-  return { session, interim, heard, status, start, stop: finish };
+  return {
+    session,
+    interim,
+    heard,
+    status,
+    start,
+    stop: () => finish(),
+    pause: () => finish(true),
+    resume: () => start(true),
+  };
 }

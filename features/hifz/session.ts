@@ -123,7 +123,10 @@ export function finishSession(
   forms: readonly ExpectedForm[],
 ): HifzSession {
   const remaining = forms.length - session.cursor;
-  const complete = remaining > 0 && remaining <= session.carry.length + 2;
+  const complete =
+    remaining > 0 &&
+    remaining <= session.carry.length &&
+    (session.cursor > 0 || session.carry.length === remaining);
   return {
     ...commit(session, session.carry, forms, complete).session,
     carry: [],
@@ -188,7 +191,7 @@ export function summarize(
     wrong,
     skipped,
     unreached: words.length - reached,
-    accuracy: reached === 0 ? 0 : Math.round((correct / reached) * 100),
+    accuracy: reached === 0 ? 0 : Math.floor((correct / reached) * 100),
     mistakesByAyah,
     firstMistake: mistakesByAyah[0]?.mistakes[0]?.word ?? null,
     ayahOutcomes: [...ayahState]

@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, useEffect, useRef } from "react";
 
 import { toArabicIndic } from "@/lib/arabic";
 import { cn } from "@/lib/utils";
@@ -21,6 +21,7 @@ interface MushafViewProps {
   cursor: number | null;
   /** Show every word, recited or not. */
   peek: boolean;
+  hint?: number | null;
 }
 
 /** The passage in Uthmani script. Unrecited words are masked but keep their width, so revealing them never reflows the page. */
@@ -30,7 +31,16 @@ export function MushafView({
   tentative,
   cursor,
   peek,
+  hint,
 }: MushafViewProps) {
+  const active = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = active.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.top < 60 || rect.bottom > window.innerHeight - 245)
+      el.scrollIntoView({ block: "center" });
+  }, [cursor]);
   return (
     <div
       lang="ar"
@@ -40,7 +50,8 @@ export function MushafView({
       {words.map((word, index) => {
         const result = results[index];
         const tentativeCorrect = !result && tentative.has(index);
-        const revealed = peek || result !== undefined || tentativeCorrect;
+        const revealed =
+          peek || hint === index || result !== undefined || tentativeCorrect;
         const newPage = index > 0 && words[index - 1]?.page !== word.page;
         return (
           <Fragment key={word.id}>
@@ -55,6 +66,8 @@ export function MushafView({
               </span>
             )}
             <span
+              ref={cursor === index ? active : null}
+              aria-current={cursor === index ? "step" : undefined}
               aria-hidden={!revealed}
               title={
                 result?.status === "wrong" && result.heard
@@ -64,6 +77,7 @@ export function MushafView({
               className={cn(
                 "rounded-md px-0.5 transition-colors duration-300",
                 result && STATUS_CLASSES[result.status],
+                hint === index && !result && "bg-blue-100 text-blue-950",
                 tentativeCorrect &&
                   "text-emerald-700/60 dark:text-emerald-400/60",
                 !revealed && "bg-muted text-transparent select-none",

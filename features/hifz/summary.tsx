@@ -8,6 +8,8 @@ interface SummaryProps {
   summary: HifzSummary;
   onRetryFromMistake: (() => void) | null;
   onRetry: () => void;
+  onPractice: (ayah: number) => void;
+  onResume?: () => void;
   onChangePassage: () => void;
 }
 
@@ -15,6 +17,8 @@ export function Summary({
   summary,
   onRetryFromMistake,
   onRetry,
+  onPractice,
+  onResume,
   onChangePassage,
 }: SummaryProps) {
   const reached = summary.correct + summary.wrong + summary.skipped;
@@ -73,10 +77,13 @@ export function Summary({
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <div>
           <h2 id="hifz-summary-title" className="text-muted-foreground text-sm">
-            Accuracy
+            Word match · {reached} of {reached + summary.unreached} reached
           </h2>
           <p className="text-4xl font-semibold tracking-tight tabular-nums">
-            {summary.accuracy}%
+            {Math.floor(
+              (summary.correct * 100) / (reached + summary.unreached),
+            )}
+            %
           </p>
         </div>
         <dl className="flex flex-wrap gap-x-5 gap-y-2">
@@ -99,26 +106,26 @@ export function Summary({
       {summary.unreached > 0 && (
         <p className="text-muted-foreground text-sm">
           You stopped with {summary.unreached}{" "}
-          {summary.unreached === 1 ? "word" : "words"} still to recite. They
-          don’t count towards your accuracy.
+          {summary.unreached === 1 ? "word" : "words"} still to recite. Matched{" "}
+          {summary.accuracy}% of the words reached.
         </p>
       )}
 
       {summary.mistakesByAyah.length === 0 ? (
         <p className="rounded-xl bg-emerald-500/10 p-3 text-sm font-medium text-emerald-700 dark:text-emerald-300">
-          No mistakes in what you recited.
+          The recognized words matched the text reached.
         </p>
       ) : (
         <div className="space-y-2">
           <h3 className="text-sm font-medium">Mistakes by ayah</h3>
           <ul className="divide-y rounded-xl border">
             {summary.mistakesByAyah.map(({ ayah, mistakes }) => (
-              <li key={ayah} className="flex gap-3 p-3">
+              <li key={ayah} className="flex flex-wrap items-center gap-3 p-3">
                 <span className="text-muted-foreground w-14 shrink-0 pt-2 text-xs">
                   Ayah {ayah}
                 </span>
                 <ul
-                  className="flex flex-1 flex-wrap justify-end gap-2"
+                  className="flex min-w-32 flex-1 flex-wrap justify-end gap-2"
                   dir="rtl"
                 >
                   {mistakes.map((m) => (
@@ -159,6 +166,13 @@ export function Summary({
                     </li>
                   ))}
                 </ul>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onPractice(ayah)}
+                >
+                  Practise ayah {ayah}
+                </Button>
               </li>
             ))}
           </ul>
@@ -166,6 +180,9 @@ export function Summary({
       )}
 
       <div className="flex flex-wrap gap-2">
+        {onResume && (
+          <Button onClick={onResume}>Continue from unfinished ayah</Button>
+        )}
         {onRetryFromMistake && summary.firstMistake && (
           <Button type="button" onClick={onRetryFromMistake}>
             <SkipForward aria-hidden /> Retry from ayah{" "}
