@@ -11,7 +11,7 @@ async function resolveCourse(params: Props["params"]) {
 export async function generateMetadata({ params }: Props) {
   const c = await resolveCourse(params);
   return {
-    title: c.title,
+    title: c.title + " · " + c.source,
     description: c.title + " with " + instructor + " · " + c.source,
   };
 }

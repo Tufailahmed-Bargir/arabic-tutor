@@ -15,3 +15,10 @@ export function courseProgress(
   const next = course.lessons.findIndex((l) => !done.has(l.id));
   return { count, index: index < 0 ? Math.max(0, next) : index, done };
 }
+export const studyPath = ["machine-learning", "generative-ai"];
+export function pathLabel(slug: string) {
+  const position = studyPath.indexOf(slug);
+  return position < 0
+    ? null
+    : "Part " + (position + 1) + " of " + studyPath.length;
+}

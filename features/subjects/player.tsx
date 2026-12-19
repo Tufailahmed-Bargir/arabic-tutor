@@ -13,7 +13,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useProgress, progressActions } from "@/features/progress/use-progress";
-import { courseProgress, instructor, type Course } from "./catalog";
+import {
+  courseProgress,
+  instructor,
+  studyPath,
+  findCourse,
+  type Course,
+} from "./catalog";
 
 export function Player({ course }: { course: Course }) {
   const progress = useProgress();
@@ -25,6 +31,13 @@ export function Player({ course }: { course: Course }) {
     progress?.videoCourses?.[slug],
   );
   const lesson = lessons[index];
+  const inPath = studyPath.includes(slug);
+  const companion =
+    slug === "generative-ai"
+      ? findCourse("generative-ai-iitm")
+      : slug === "generative-ai-iitm"
+        ? findCourse("generative-ai")
+        : undefined;
   const completed = done.has(lesson.id);
   const visible = lessons
     .map((l, i) => ({ ...l, i }))
@@ -73,6 +86,26 @@ export function Player({ course }: { course: Course }) {
           Original playlist <ExternalLink size={14} />
         </a>
       </div>
+      {inPath && (
+        <nav
+          aria-label="Suggested NPTEL study order"
+          className="mb-6 grid gap-2 sm:grid-cols-2"
+        >
+          {studyPath.map((id, i) => (
+            <Link
+              key={id}
+              href={"/subjects/" + id}
+              aria-current={slug === id ? "page" : undefined}
+              className="rounded-xl border border-black/10 bg-white px-4 py-3 text-sm font-medium hover:underline aria-[current=page]:bg-[#124c43] aria-[current=page]:text-white"
+            >
+              <span className="block text-xs opacity-85">
+                Part {i + 1} of {studyPath.length}
+              </span>
+              {findCourse(id)?.title}
+            </Link>
+          ))}
+        </nav>
+      )}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_350px]">
         <section
           id="lecture"
@@ -138,6 +171,15 @@ export function Player({ course }: { course: Course }) {
               </Button>
             </div>
           </div>
+          {companion && (
+            <Link
+              href={"/subjects/" + companion.slug}
+              className="block border-t p-5 text-sm font-medium hover:underline"
+            >
+              Other edition · {companion.source} · {companion.lessons.length}{" "}
+              videos →
+            </Link>
+          )}
         </section>
         <section className="overflow-hidden rounded-2xl border bg-white">
           <div className="space-y-3 border-b p-4">

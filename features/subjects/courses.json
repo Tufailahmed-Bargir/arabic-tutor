@@ -795,5 +795,379 @@
         "duration": "57:27"
       }
     ]
+  },
+  {
+    "slug": "generative-ai-iitm",
+    "title": "Mathematical Foundations of Generative AI",
+    "subject": "Deep learning",
+    "source": "IIT Madras · BS",
+    "playlist": "PLZ2ps__7DhBa5xCmncgH7kPqLqMBq7xlu",
+    "lessons": [
+      {
+        "id": "skWhn8W9P_Y",
+        "title": "W1_L1: Course outline deep generative models",
+        "duration": "9:33"
+      },
+      {
+        "id": "HUunmwZfGzc",
+        "title": "W1_L2: Introduction & problem setting | generative AI basics explained",
+        "duration": "58:32"
+      },
+      {
+        "id": "nfZQYopzv20",
+        "title": "W1L3: f-Divergence",
+        "duration": "26:09"
+      },
+      {
+        "id": "VxRIqenOoQw",
+        "title": "W1L4: Variational divergence minimization",
+        "duration": "42:50"
+      },
+      {
+        "id": "stZC0Zk5KYo",
+        "title": "W1T1: Tutorial: Forward pass and backpropagation",
+        "duration": "54:54"
+      },
+      {
+        "id": "L5n4rNrLZ_8",
+        "title": "W1_T2: Tutorial 2: Introduction to pytorch: tensors",
+        "duration": "18:26"
+      },
+      {
+        "id": "rHnrALMCyIQ",
+        "title": "W1_T3: Tutorial 3: Introduction to pytorch: datasets & dataloaders",
+        "duration": "28:44"
+      },
+      {
+        "id": "h1hEddM0aVE",
+        "title": "W1_T4: Tutorial 4: Introduction to pytorch: model building",
+        "duration": "44:06"
+      },
+      {
+        "id": "c2gN3TK3U74",
+        "title": "W2L5: Generative Modelling via variational Divergence Minimization",
+        "duration": "30:44"
+      },
+      {
+        "id": "EHhURRwMEPo",
+        "title": "W2_L6: Generative adversarial networks: introduction",
+        "duration": "22:13"
+      },
+      {
+        "id": "pLD5Q5cS4kI",
+        "title": "W2_L7: Generative adversarial networks: formulation",
+        "duration": "35:20"
+      },
+      {
+        "id": "iOb8vmlJd8o",
+        "title": "W2_T5: Tutorial: Tutorial: implementation of generative adversarial network",
+        "duration": "41:07"
+      },
+      {
+        "id": "ga8VOW6pPeA",
+        "title": "W3L8: GANs as classifier-guided generative sampler",
+        "duration": "41:29"
+      },
+      {
+        "id": "CFymHrr5iQw",
+        "title": "W3L9: Deep Convolution GANs and Conditional GANs",
+        "duration": "21:26"
+      },
+      {
+        "id": "4-o6d8EyxCU",
+        "title": "W3T6: Tutorial: Implementation of DC-GAN",
+        "duration": "27:33"
+      },
+      {
+        "id": "2RMeQ5YxIxI",
+        "title": "W4L10: Saturation of GAN training",
+        "duration": "27:08"
+      },
+      {
+        "id": "_IBfVkrvqAI",
+        "title": "W4L11: Wasserstein GANs",
+        "duration": "50:53"
+      },
+      {
+        "id": "S84MmiEr-6o",
+        "title": "W4L12: Inversion with GANs",
+        "duration": "13:28"
+      },
+      {
+        "id": "9av__QKR_xk",
+        "title": "W4L13: Bi-directional GANs",
+        "duration": "22:32"
+      },
+      {
+        "id": "gkMIerCn8n0",
+        "title": "W4L14: GAN inversion via latent regression",
+        "duration": "6:22"
+      },
+      {
+        "id": "rWk04R1VH8Q",
+        "title": "W4L15: Domain Adversarial Networks",
+        "duration": "27:42"
+      },
+      {
+        "id": "5Mchnh2xedI",
+        "title": "W4L16: Evaluation of Generative Models",
+        "duration": "22:52"
+      },
+      {
+        "id": "eH9skKyqjJM",
+        "title": "W4T7: Tutorial: Implementation of Bi-GAN",
+        "duration": "14:55"
+      },
+      {
+        "id": "kD708wpM14c",
+        "title": "W4T8: Tutorial: Implementation of UDA",
+        "duration": "28:55"
+      },
+      {
+        "id": "ZApQpSKjazs",
+        "title": "W4T9: Tutorial: Implementation of WGAN",
+        "duration": "23:06"
+      },
+      {
+        "id": "UAnp6yU8K0A",
+        "title": "W5L17: Introduction to latent variable models",
+        "duration": "16:51"
+      },
+      {
+        "id": "d9fDDUcQqq4",
+        "title": "W5L18: Evidence Lower Bound (ELBO)",
+        "duration": "25:50"
+      },
+      {
+        "id": "zUJNypPc-Vo",
+        "title": "W5L19: Gaussian Mixture Models: Expectation-Maximization Algorithm",
+        "duration": "30:29"
+      },
+      {
+        "id": "RN3_gkjlYoA",
+        "title": "W5L20: Variational Autoencoder (VAE)",
+        "duration": "33:11"
+      },
+      {
+        "id": "br7oydgTero",
+        "title": "W5T10: Proof of Jensen's inequality",
+        "duration": "13:55"
+      },
+      {
+        "id": "VB0E_tzwuxI",
+        "title": "W5T11: GMM",
+        "duration": "28:36"
+      },
+      {
+        "id": "blh_AnhwIpw",
+        "title": "W6L21: Training VAE: Reparameterization methods",
+        "duration": "37:14"
+      },
+      {
+        "id": "dAQVTNnRrEg",
+        "title": "W6L22: Training VAE",
+        "duration": "43:48"
+      },
+      {
+        "id": "x85aw6DXX0w",
+        "title": "W6L23: Inference with a trained VAE",
+        "duration": "29:59"
+      },
+      {
+        "id": "6ZBvXaVgAGA",
+        "title": "W6L24: Beta-VAE",
+        "duration": "18:03"
+      },
+      {
+        "id": "8UbwFtDJEG0",
+        "title": "W6L25: Vector Quantized VAE (VQ-VAE)",
+        "duration": "24:36"
+      },
+      {
+        "id": "ZJh_Jv0hxZM",
+        "title": "W6T12: Implementation of VAE",
+        "duration": "34:23"
+      },
+      {
+        "id": "o2Nc6_kcgEw",
+        "title": "W6T13: Implementation of VQ-VAE",
+        "duration": "15:10"
+      },
+      {
+        "id": "N0OOnTKMYJE",
+        "title": "W7L26: Denoising Diffusion Probabilistic Models (DDPMs)",
+        "duration": "17:09"
+      },
+      {
+        "id": "P8AiIW0Gg0s",
+        "title": "W7L27: DDPM: Formulation",
+        "duration": "43:16"
+      },
+      {
+        "id": "-sOaKgKAmaM",
+        "title": "W7T14: U-Net",
+        "duration": "13:44"
+      },
+      {
+        "id": "AnWitwNPnN4",
+        "title": "W8L28: ELBO for DDPM : Part 1",
+        "duration": "40:41"
+      },
+      {
+        "id": "wPx64rVy2c4",
+        "title": "W8L29: ELBO for DDPM : Part 2",
+        "duration": "36:50"
+      },
+      {
+        "id": "yzU0ueuABLw",
+        "title": "W8L30: Optimization of DDPM loss",
+        "duration": "30:54"
+      },
+      {
+        "id": "j-xrjqvSKhU",
+        "title": "W8L31: ELBO Equivalence",
+        "duration": "14:51"
+      },
+      {
+        "id": "47TD4eSLVMI",
+        "title": "W8L32: Training of DDPM",
+        "duration": "11:37"
+      },
+      {
+        "id": "0p7T-3WiPnQ",
+        "title": "W8L33: Inference in DDPM",
+        "duration": "19:33"
+      },
+      {
+        "id": "au-7zLxcP1k",
+        "title": "W8T15: Implementation of DDPM",
+        "duration": "26:11"
+      },
+      {
+        "id": "rNxtbFa8J-s",
+        "title": "W8T16: Proofs",
+        "duration": "27:49"
+      },
+      {
+        "id": "30fSjB8oGN0",
+        "title": "W9L34: alternate interpretations of DDPMs",
+        "duration": "18:16"
+      },
+      {
+        "id": "2Sp0BqAWWXY",
+        "title": "W9L35: DDPMs as score-predictors",
+        "duration": "22:46"
+      },
+      {
+        "id": "kJCgO7rwo3Y",
+        "title": "W9L36: Guided Difusion Models",
+        "duration": "33:45"
+      },
+      {
+        "id": "qkinkLtwSyc",
+        "title": "W9L37: Latent Diffusion Models",
+        "duration": "13:16"
+      },
+      {
+        "id": "qiMJBB8chzI",
+        "title": "W9L38: Denoising Difusion Implicit Models (DDIMs)",
+        "duration": "43:09"
+      },
+      {
+        "id": "3KQWN9SS7L0",
+        "title": "W9L39: Inference in DDIM",
+        "duration": "22:43"
+      },
+      {
+        "id": "cmMm8Jgm3hI",
+        "title": "W9T17: Implementation of DDPM Noise estimation",
+        "duration": "20:56"
+      },
+      {
+        "id": "kT-PCHIayS0",
+        "title": "W9T18: Implementation of DDIM",
+        "duration": "9:53"
+      },
+      {
+        "id": "BKqUPihkNmY",
+        "title": "W9T19: Implementation of Guided DDPM",
+        "duration": "11:18"
+      },
+      {
+        "id": "PtDFqdTbQUY",
+        "title": "W10L40: Auto-Regressive Models",
+        "duration": "25:08"
+      },
+      {
+        "id": "LoO0zQvmArE",
+        "title": "W10L41: Attention Mechanism",
+        "duration": "32:02"
+      },
+      {
+        "id": "uOb-dRc8yrA",
+        "title": "W10L42: Transformers for Auto-Regressive Models",
+        "duration": "25:14"
+      },
+      {
+        "id": "NAWe0F0PmRU",
+        "title": "W10L43: Transformers architecture",
+        "duration": "33:31"
+      },
+      {
+        "id": "ZtGkl72SZPo",
+        "title": "W10L44: Transformers: Skip Connections and Normalization",
+        "duration": "11:05"
+      },
+      {
+        "id": "_k1vd1DaMzQ",
+        "title": "W10L45: Transformers: Position Embeddings",
+        "duration": "11:51"
+      },
+      {
+        "id": "RJmTsB7mnUk",
+        "title": "W10L46: Transformers: Training and Inference",
+        "duration": "21:42"
+      },
+      {
+        "id": "4NZ6DLFF2DY",
+        "title": "W11L47: An overview of Reinforcement Learning",
+        "duration": "26:32"
+      },
+      {
+        "id": "5FOz4agFl4M",
+        "title": "W11L48: Policy Gradient Theorem",
+        "duration": "26:20"
+      },
+      {
+        "id": "Y2KZ_zDGhKw",
+        "title": "W11L49: Expressing an AR-LM as RL policy",
+        "duration": "7:03"
+      },
+      {
+        "id": "mvANXESrhqc",
+        "title": "W11L50: Proximal Policy Optimization (PPO)",
+        "duration": "30:52"
+      },
+      {
+        "id": "9MJkL3XiCsk",
+        "title": "W11L51: Trust Region Policy Optimization (TRPO)",
+        "duration": "17:30"
+      },
+      {
+        "id": "kCwdMhKO0x8",
+        "title": "W12L52: Reward-Modelling",
+        "duration": "15:23"
+      },
+      {
+        "id": "P4Tm0FURBFU",
+        "title": "W12L53: Direct Preference Optimization (DPO)",
+        "duration": "18:44"
+      },
+      {
+        "id": "A7iAmVr0QE4",
+        "title": "W12L54: State-space-Models",
+        "duration": "1:05:49"
+      }
+    ]
   }
 ]

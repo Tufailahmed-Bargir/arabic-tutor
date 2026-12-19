@@ -6,13 +6,14 @@ import {
   TOTAL_LESSONS,
 } from "@/features/curriculum/lessons";
 import { useProgress } from "@/features/progress/use-progress";
-import { courses, courseProgress, instructor } from "./catalog";
+import { courses, courseProgress, instructor, pathLabel } from "./catalog";
 
 const covers = [
   "bg-[#124c43] text-[#bfefd1]",
   "bg-[#183c6a] text-[#afddfe]",
   "bg-[#56316b] text-[#ffd4f8]",
   "bg-[#843b22] text-[#ffda98]",
+  "bg-[#164561] text-[#9be5ef]",
 ];
 function Cover({ kind }: { kind: number }) {
   if (!kind)
@@ -65,6 +66,7 @@ export function Library() {
     {
       title: "Modern Standard Arabic",
       subject: "Languages",
+      part: null,
       by: "Daily lessons · Speaking & review",
       href: "/dashboard",
       total: TOTAL_LESSONS,
@@ -72,8 +74,12 @@ export function Library() {
       unit: "lessons",
     },
     ...courses.map((c) => ({
-      title: c.title,
+      title:
+        c.slug === "generative-ai-iitm"
+          ? "Generative AI · IIT Madras edition"
+          : c.title,
       subject: c.subject,
+      part: pathLabel(c.slug),
       by: instructor + " · " + c.source,
       href: "/subjects/" + c.slug,
       total: c.lessons.length,
@@ -93,6 +99,9 @@ export function Library() {
             className={`flex h-32 items-center justify-between overflow-hidden px-5 sm:px-7 ${covers[i % covers.length]}`}
           >
             <span className="max-w-32 text-lg leading-tight font-medium text-white">
+              {c.part && (
+                <span className="mb-1 block text-sm font-normal">{c.part}</span>
+              )}
               {c.subject}
             </span>
             <div aria-hidden>
