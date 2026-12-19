@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  LibraryBig,
   BookOpen,
   BookOpenCheck,
   GraduationCap,
@@ -25,6 +26,7 @@ interface NavItem {
 }
 
 const PRIMARY: NavItem[] = [
+  { href: "/subjects", label: "Subjects", icon: LibraryBig },
   { href: "/dashboard", label: "Today", icon: LayoutDashboard },
   { href: "/learn", label: "Lessons", icon: GraduationCap },
   { href: "/practice", label: "Practice", icon: Dumbbell },
@@ -32,7 +34,7 @@ const PRIMARY: NavItem[] = [
   { href: "/review", label: "Review", icon: Layers },
 ];
 
-// Desktop sidebar only; the dashboard links to these on mobile, where the bottom bar holds five.
+// Desktop sidebar only; the dashboard links to these on mobile, where the bottom bar holds six.
 const SECONDARY: NavItem[] = [
   { href: "/challenges", label: "Challenges", icon: Trophy },
   { href: "/phrases", label: "Phrasebook", icon: MessageSquareQuote },
@@ -92,7 +94,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Primary"
-      className="bg-background/90 fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="bg-background/90 fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
       {PRIMARY.map(({ href, label, icon: Icon }) => {
         const active = isActive(pathname, href);

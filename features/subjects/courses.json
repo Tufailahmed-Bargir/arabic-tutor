@@ -1,0 +1,799 @@
+[
+  {
+    "slug": "machine-learning",
+    "title": "Mathematical Foundations of Machine Learning",
+    "subject": "Machine learning",
+    "source": "NPTEL · IISc",
+    "playlist": "PLgMDNELGJ1Cay-Q9Cn8KcpUcC58NDWuiu",
+    "lessons": [
+      {
+        "id": "vbs9WGWjS9U",
+        "title": "Mathematical Foundations of Machine Learning (Intro)",
+        "duration": "3:33"
+      },
+      {
+        "id": "G2h7nD_Stxg",
+        "title": "Lec 01 Overview of Function Approximation",
+        "duration": "47:50"
+      },
+      {
+        "id": "YLx3hBqt28k",
+        "title": "Lec 02 Recap of Probability Theory - 1, Part 1",
+        "duration": "32:13"
+      },
+      {
+        "id": "DaBw9qBpt2s",
+        "title": "Lec 03 Recap of Probability Theory - 1, Part 2",
+        "duration": "14:30"
+      },
+      {
+        "id": "0R6Agp4tqSU",
+        "title": "Lec 04 Recap of Probability Theory - 1, Part 3",
+        "duration": "29:06"
+      },
+      {
+        "id": "cF025BechXo",
+        "title": "Tutorial 1 : Introduction to Python Basics",
+        "duration": "47:10"
+      },
+      {
+        "id": "nGwjqvLHguA",
+        "title": "Tutorial 2 : Simple Problem solving in Probability Theory",
+        "duration": "53:51"
+      },
+      {
+        "id": "R69wew8RrPo",
+        "title": "Lec 05 Recap of Probability Theory Part 2",
+        "duration": "21:43"
+      },
+      {
+        "id": "bdcvsSNAHIk",
+        "title": "Lec 06 Understanding a Chest X-Ray as Sample from Distribution",
+        "duration": "26:51"
+      },
+      {
+        "id": "C83xmx80tMo",
+        "title": "Lec 07 IID Assumption",
+        "duration": "30:42"
+      },
+      {
+        "id": "aYb8KG9JYsg",
+        "title": "Lec 08 Distribution Estimation",
+        "duration": "28:47"
+      },
+      {
+        "id": "_QrezNPmxDk",
+        "title": "Lec 09 Density Function",
+        "duration": "8:06"
+      },
+      {
+        "id": "767MLwniPKE",
+        "title": "Lec 10 Challenge With ML",
+        "duration": "35:31"
+      },
+      {
+        "id": "P6wjLz4dRTs",
+        "title": "Lec 11 Entropy",
+        "duration": "17:56"
+      },
+      {
+        "id": "ihkGbIdbbxc",
+        "title": "Lec 12 Kullback-Leibler (KL) Divergence",
+        "duration": "16:49"
+      },
+      {
+        "id": "Ij4p5hLbfo4",
+        "title": "Lec 13 Minimization of KL Divergence",
+        "duration": "24:52"
+      },
+      {
+        "id": "mEpXOyLwbxA",
+        "title": "Lec 14 Example of ML Estimate",
+        "duration": "20:24"
+      },
+      {
+        "id": "jXCqrFVGwoU",
+        "title": "Lec 15 Risk Minimization Framework",
+        "duration": "40:14"
+      },
+      {
+        "id": "-y3SSAIhD4Y",
+        "title": "Lec 16 Bayes Classifier",
+        "duration": "35:37"
+      },
+      {
+        "id": "AQ3einJJrr0",
+        "title": "Tutorail 3 : Risk Minimization Framework",
+        "duration": "59:52"
+      },
+      {
+        "id": "ENpzs2ycXJE",
+        "title": "Tutorial 4 : Minmax Classifier",
+        "duration": "26:33"
+      },
+      {
+        "id": "8esVIly2TZY",
+        "title": "Tutorial 5 : Neyman Pearson Classifier",
+        "duration": "49:00"
+      },
+      {
+        "id": "JwQEaTqyBDw",
+        "title": "Tutorial 6 : Example of NP Classifier, ROC Curve",
+        "duration": "32:40"
+      },
+      {
+        "id": "tF-RrzUnnYA",
+        "title": "Lec 17 MLE for Gaussian Distribution",
+        "duration": "26:07"
+      },
+      {
+        "id": "XA3UiD8zEF8",
+        "title": "Tutorial 7A : MLE for Gaussian Distribution",
+        "duration": "40:17"
+      },
+      {
+        "id": "j7jbpicYdik",
+        "title": "Lec 18 MLE for Generalized Discrete Random Variable",
+        "duration": "25:48"
+      },
+      {
+        "id": "o5697P6KZoc",
+        "title": "Tutorial 7B : MLE for Generalized Discrete Distribution",
+        "duration": "23:08"
+      },
+      {
+        "id": "3UmgTSDgG5Q",
+        "title": "Lec 19 Density Estimation for Mixed Distribution",
+        "duration": "20:41"
+      },
+      {
+        "id": "J9QNr4UrB2c",
+        "title": "Lec 20 Latent Variable Models",
+        "duration": "33:23"
+      },
+      {
+        "id": "BMj-TWtK83A",
+        "title": "Lec 21 MLE for Latent Variable Models",
+        "duration": "16:08"
+      },
+      {
+        "id": "ejma0iH1pXE",
+        "title": "Lec 22 Expectation Maximization Algorithm",
+        "duration": "25:34"
+      },
+      {
+        "id": "zHchxrSwOu4",
+        "title": "Lec 23 Convergence of EM",
+        "duration": "19:27"
+      },
+      {
+        "id": "TSNsiglfduQ",
+        "title": "Lec 24 EM for GMMs",
+        "duration": "30:28"
+      },
+      {
+        "id": "sOwgRt6uiA4",
+        "title": "Tutorial 8 : Computation of EM for GMMs",
+        "duration": "40:49"
+      },
+      {
+        "id": "HH9Xjjj7UN4",
+        "title": "Lec 25 MAP Estimate",
+        "duration": "38:24"
+      },
+      {
+        "id": "7y4V0GUoyaw",
+        "title": "Tutorial 9 : MAP Estimate",
+        "duration": "22:05"
+      },
+      {
+        "id": "ysjGmQW4HOo",
+        "title": "Tutorial 10 Part B : Numerical Example on MLE and MAP Estimate",
+        "duration": "30:58"
+      },
+      {
+        "id": "boCvzXvUVMI",
+        "title": "Lec 26 Parzen Window",
+        "duration": "29:07"
+      },
+      {
+        "id": "YZ3Xa6dEMl8",
+        "title": "Lec 27 Nearest Neighbor Classifier",
+        "duration": "17:32"
+      },
+      {
+        "id": "s_DfCCobgnA",
+        "title": "Lec 28 Ordinary Least Squares (OLS)",
+        "duration": "24:48"
+      },
+      {
+        "id": "UfiHgztGgu8",
+        "title": "Lec 29 Generalized Least Squares (GLS)",
+        "duration": "25:19"
+      },
+      {
+        "id": "oTEPAiwv-00",
+        "title": "Tutorial 10 Part A : Numerical Example on Bayes Classifier",
+        "duration": "51:38"
+      },
+      {
+        "id": "EydAoMbslkc",
+        "title": "Lec 30 Linear Models for Classification",
+        "duration": "33:29"
+      },
+      {
+        "id": "0RCDPOz3YVc",
+        "title": "Lec 31 Bias - Variance Decomposition and Analysis",
+        "duration": "46:37"
+      },
+      {
+        "id": "E-kOTTO5hK8",
+        "title": "Lec 32 Bias & Variance in Practice",
+        "duration": "37:14"
+      },
+      {
+        "id": "7F8pknXk_-o",
+        "title": "Lec 33 Regularization",
+        "duration": "28:27"
+      },
+      {
+        "id": "rypIu-ZSYBo",
+        "title": "Lec 34 Regularized ERM and MAP Estimate",
+        "duration": "26:57"
+      },
+      {
+        "id": "vKTxP9FsR90",
+        "title": "Lec 35 Stochastic Gradient Descent as a Regularizer",
+        "duration": "22:02"
+      },
+      {
+        "id": "joL7g6DSxPU",
+        "title": "Lec 36 Max-Margin Classifier and SVM",
+        "duration": "43:45"
+      },
+      {
+        "id": "aO3FTnrf2bQ",
+        "title": "Lec 37 SVM Formulation",
+        "duration": "33:42"
+      },
+      {
+        "id": "RXzcClx44Tw",
+        "title": "Lec 38 Dual Function in SVM",
+        "duration": "21:10"
+      },
+      {
+        "id": "jQ-3gT8Mytw",
+        "title": "Lec 39 SVM for Non-Linear Seperable Case",
+        "duration": "34:09"
+      },
+      {
+        "id": "dDIutyWTPKA",
+        "title": "Lec 40 SVM with Kernel Function",
+        "duration": "29:53"
+      },
+      {
+        "id": "npYHSFuqnzs",
+        "title": "Lec 41 Neural Networks and Universal Approximation Theorem",
+        "duration": "30:43"
+      },
+      {
+        "id": "dONDRwX_83E",
+        "title": "Lec 42 ERM on Neural Networks and Error Backpropagation",
+        "duration": "47:44"
+      },
+      {
+        "id": "vm9FYVtM5ZA",
+        "title": "Tutorial 11 : Pytorch - Tensors and Data Loaders",
+        "duration": "45:19"
+      },
+      {
+        "id": "SEEQ2A2WN9g",
+        "title": "Tutorial 12 : Pytorch - Building MLP and Auto Grad",
+        "duration": "42:47"
+      },
+      {
+        "id": "5PruFG5g1C4",
+        "title": "Tutorial 13 : Pytorch - Training the Model",
+        "duration": "33:37"
+      },
+      {
+        "id": "rm0VmbTQE8Y",
+        "title": "Lec 43 Local Receptive Field and Parameter Sharing",
+        "duration": "36:12"
+      },
+      {
+        "id": "mSYTyrXCsA8",
+        "title": "Lec 44 Convolutional Neural Networks(CNNs) as Regularized MLP",
+        "duration": "44:57"
+      },
+      {
+        "id": "0wd-LIzzfM0",
+        "title": "Tutorial 14 Part 1 : CNNs",
+        "duration": "33:52"
+      },
+      {
+        "id": "E2LLi7AB9lQ",
+        "title": "Lec 45 Recurrent Neural Networks(RNNs)",
+        "duration": "38:05"
+      },
+      {
+        "id": "TVkaROL2FLw",
+        "title": "Lec 46 Back Prapogation in RNNs and Vanishing Gradients Problem",
+        "duration": "29:28"
+      },
+      {
+        "id": "Pkuwu4EMRj8",
+        "title": "Lec 47 LSTMs and GRUs",
+        "duration": "22:19"
+      },
+      {
+        "id": "zM5-TlrmKg8",
+        "title": "Tutorial 15 Part 1 : RNNs, LSTMs and GRUs",
+        "duration": "34:07"
+      },
+      {
+        "id": "nJivfX9VY7Y",
+        "title": "Tutorial 15 Part 2 : Deep RNNs, LSTMs and GRUs",
+        "duration": "16:53"
+      },
+      {
+        "id": "00DOOSYFyJA",
+        "title": "Lec 48 Attention Part1",
+        "duration": "23:31"
+      },
+      {
+        "id": "TGzZ8jCX4y0",
+        "title": "Lec 49 Attention Part2",
+        "duration": "33:56"
+      },
+      {
+        "id": "NQyNZ6Plxzs",
+        "title": "Lec 50 Multi-Head Attention and Transformer Architecture",
+        "duration": "27:25"
+      },
+      {
+        "id": "xbkJIeLoGyw",
+        "title": "Lec 51 Positional Embeddings",
+        "duration": "13:29"
+      },
+      {
+        "id": "5f2_TocU_CU",
+        "title": "Lec 52 Transfer Learning and Knowledge Distilation",
+        "duration": "37:35"
+      },
+      {
+        "id": "vocN0cxAT7I",
+        "title": "Tutorial 14 Part 2 : Transfer Learning using CNNs",
+        "duration": "28:50"
+      },
+      {
+        "id": "N6F1J-wcE_E",
+        "title": "Lec 53 SGD, RMS Prop, ADAM : Optimizers",
+        "duration": "19:28"
+      },
+      {
+        "id": "b2ScFHIhnB0",
+        "title": "Lec 54 Decision Trees and Impurity Measures",
+        "duration": "40:23"
+      },
+      {
+        "id": "1GZDVRskXGE",
+        "title": "Lec 55 Regression Trees",
+        "duration": "34:09"
+      },
+      {
+        "id": "2wyxSgVolJg",
+        "title": "Lec 56 Ensemble Methods, Bagging and Boosting",
+        "duration": "35:55"
+      },
+      {
+        "id": "_YKxmyP5PWU",
+        "title": "Lec 57 Gradient Boosting Algorithm",
+        "duration": "30:24"
+      },
+      {
+        "id": "27cAa8L0JQo",
+        "title": "Lec 58 Ada-Boosting",
+        "duration": "40:08"
+      },
+      {
+        "id": "R36BJ52Lr1A",
+        "title": "Lec 59 Cross Validation",
+        "duration": "12:26"
+      },
+      {
+        "id": "5sg3d8ObcDc",
+        "title": "Lec 60 Un-Supervised Learning",
+        "duration": "20:44"
+      },
+      {
+        "id": "oFr4JX75MCc",
+        "title": "Lec 61 K-Means Clustering",
+        "duration": "36:11"
+      },
+      {
+        "id": "BLYw-vf9q6U",
+        "title": "Lec 62 PCA - Principal Component Analysis",
+        "duration": "45:42"
+      },
+      {
+        "id": "DHBl3E0ndRA",
+        "title": "Lec 63 NCE - Noise Contrastive Estimation",
+        "duration": "41:02"
+      },
+      {
+        "id": "vRX_5wwImec",
+        "title": "Lec 64 NCE, Info-NCE, SimCLR, JEPA",
+        "duration": "35:36"
+      },
+      {
+        "id": "hgZ3HOMkrx0",
+        "title": "Lec 65 Introduction to Generative Models",
+        "duration": "37:10"
+      },
+      {
+        "id": "nd3laZj5Cdg",
+        "title": "Lec 66 GAN - Generative Adversarial Networks",
+        "duration": "41:51"
+      },
+      {
+        "id": "8LAKmtw0WvQ",
+        "title": "Lec 67 Variational Auto Encoders : VAEs",
+        "duration": "42:06"
+      },
+      {
+        "id": "41tyjrCeENA",
+        "title": "Lec 68 Introduction to Large Language Models : LLMs",
+        "duration": "25:22"
+      },
+      {
+        "id": "5AcmvmzE2zU",
+        "title": "Lec 69 Introduction to Reinforcement Learning : RL",
+        "duration": "31:13"
+      }
+    ]
+  },
+  {
+    "slug": "generative-ai",
+    "title": "Mathematical Foundations of Generative AI",
+    "subject": "Deep learning",
+    "source": "NPTEL · IISc",
+    "playlist": "PLgMDNELGJ1CaWZJn3tyRPI8JDrMQ_RqWK",
+    "lessons": [
+      {
+        "id": "tXduOwQ36X0",
+        "title": "Mathematical Foundations of Generative AI (Intro)",
+        "duration": "3:29"
+      },
+      {
+        "id": "H05WDy9Mngk",
+        "title": "Lec 01 Introduction",
+        "duration": "1:10:53"
+      },
+      {
+        "id": "HvLLR_PScio",
+        "title": "Tutorial 1 : Introduction to Python Basics",
+        "duration": "34:25"
+      },
+      {
+        "id": "E79ld44pfGM",
+        "title": "Tutorial 2 : Introduction to Numpy",
+        "duration": "1:09:18"
+      },
+      {
+        "id": "GKfv4l6r7hQ",
+        "title": "Lec 02 Generative Models : Problem Formulation",
+        "duration": "1:03:59"
+      },
+      {
+        "id": "SEtu7Eef5ps",
+        "title": "Tutorial 3 : PyTorch Basics",
+        "duration": "1:02:09"
+      },
+      {
+        "id": "BhnGtsMwUCU",
+        "title": "Tutorial 4 : CNNs using PyTorch",
+        "duration": "39:30"
+      },
+      {
+        "id": "k6zF2NsvVrk",
+        "title": "Tutorial 5 : RNNs using PyTorch",
+        "duration": "38:16"
+      },
+      {
+        "id": "ETJG9mmeL5k",
+        "title": "Tutorial 6 : Transfer Learning with PyTorch",
+        "duration": "29:29"
+      },
+      {
+        "id": "owlWCCgYx50",
+        "title": "Tutorial 7 : Review of Basic Probability 1",
+        "duration": "50:07"
+      },
+      {
+        "id": "pQIbfyjSnFk",
+        "title": "Tutorial 8 : Review of Basic Probability 2",
+        "duration": "57:13"
+      },
+      {
+        "id": "eDSb3yObtB8",
+        "title": "Tutorial 9 : Review of Basic Probability 3",
+        "duration": "1:13:24"
+      },
+      {
+        "id": "wjSKM1xFoSU",
+        "title": "Tutorial 10 : Review of Machine Learning 1",
+        "duration": "47:34"
+      },
+      {
+        "id": "LR9UQXY_IU8",
+        "title": "Lec 03 f-Divergence and Examples",
+        "duration": "43:00"
+      },
+      {
+        "id": "GjxuVZeMSfE",
+        "title": "Tutorial 11 – f-Divergence and Examples",
+        "duration": "48:09"
+      },
+      {
+        "id": "4vtL3NhCkgg",
+        "title": "Lec 04 Variational Divergence Minimization (VDM)",
+        "duration": "58:54"
+      },
+      {
+        "id": "5uqga82bDNA",
+        "title": "Lec 05 Generative Adversarial Networks (GANs)",
+        "duration": "58:04"
+      },
+      {
+        "id": "dBcURX7GrwE",
+        "title": "Tutorial 12 : Implementations of Vanilla GAN, DCGAN and Conditional GAN",
+        "duration": "1:18:34"
+      },
+      {
+        "id": "1neDqqgaXhE",
+        "title": "Lec 06 Wasserstein GAN (WGAN)",
+        "duration": "44:48"
+      },
+      {
+        "id": "zw2DUzD0TLE",
+        "title": "Lec 07 Inversion with GANs and FID",
+        "duration": "28:12"
+      },
+      {
+        "id": "4djE9goJtKs",
+        "title": "Lec 08 Latent Variable Models and Introduction to Variational Autoencoder (VAE)",
+        "duration": "55:25"
+      },
+      {
+        "id": "KHiRfCIpJkI",
+        "title": "Lec 09 VAEs Part 1",
+        "duration": "32:56"
+      },
+      {
+        "id": "plrfGKsZihg",
+        "title": "Lec 10 VAEs Part 2",
+        "duration": "45:07"
+      },
+      {
+        "id": "I89atful2qg",
+        "title": "Lec 11 Beta- VAE",
+        "duration": "23:47"
+      },
+      {
+        "id": "inowo4EMmkA",
+        "title": "Lec 12 Vector Quantised VAE",
+        "duration": "18:06"
+      },
+      {
+        "id": "DrLmFcXxhKY",
+        "title": "Lec 13 Introdution to Diffusion models",
+        "duration": "30:37"
+      },
+      {
+        "id": "Q6EUgNEPwRk",
+        "title": "Lec 14 Diffussion Models - Part 1",
+        "duration": "35:09"
+      },
+      {
+        "id": "O-Jzyk_JjME",
+        "title": "Lec 15 Diffussion Models - Part 2",
+        "duration": "25:32"
+      },
+      {
+        "id": "p0wXSsTnmw0",
+        "title": "Tutorial 13 : Wasserstein GAN (WGAN) Implementation using Gradient Clip",
+        "duration": "32:54"
+      },
+      {
+        "id": "Mxad7Wz7ymg",
+        "title": "Tutorial 14 : Wasserstein GAN (WGAN) Implementation using Gradient Penalty",
+        "duration": "20:43"
+      },
+      {
+        "id": "f_X2vwIXVz4",
+        "title": "Tutorial 15 : VAE and Beta-VAE Implementation",
+        "duration": "41:27"
+      },
+      {
+        "id": "N2a1J0UPeL4",
+        "title": "Lec 16 Pedagogy in the Times of AI",
+        "duration": "56:27"
+      },
+      {
+        "id": "hf5E8k_Pdh0",
+        "title": "Lec 17 Diffussion Models - Part 3",
+        "duration": "29:28"
+      },
+      {
+        "id": "1G3kzIE44aQ",
+        "title": "Lec 18 Diffussion Models - Part 4",
+        "duration": "32:17"
+      },
+      {
+        "id": "NZQzEYuok_c",
+        "title": "Tutorial 16 : Implementation of VQ-VAE",
+        "duration": "58:35"
+      },
+      {
+        "id": "Jw01N9Efubw",
+        "title": "Tutorial 17 : Implementation overview of Diffusion Models",
+        "duration": "38:32"
+      },
+      {
+        "id": "r3oIq5c1V8A",
+        "title": "Lec 19 Flow Matching Part 1",
+        "duration": "31:11"
+      },
+      {
+        "id": "1LycJ3XXjJI",
+        "title": "Lec 20 Flow Matching Part 2",
+        "duration": "39:24"
+      },
+      {
+        "id": "WfRImWBlK-o",
+        "title": "Tutorial 18: Implementation of Diffussion Models Part 1",
+        "duration": "1:00:43"
+      },
+      {
+        "id": "f-AtPK_VHAc",
+        "title": "Tutorial 19: Implementation of Diffussion Models Part 2",
+        "duration": "39:40"
+      },
+      {
+        "id": "cNeTAsBr_m8",
+        "title": "Lec 21 Flow Matching Part 3",
+        "duration": "32:40"
+      },
+      {
+        "id": "xPXYyzR8nlc",
+        "title": "Lec 22 Flow Matching Part 4",
+        "duration": "30:48"
+      },
+      {
+        "id": "hTKs7ozQOqM",
+        "title": "Lec 23 Auto Regressive models and Transformers",
+        "duration": "55:14"
+      },
+      {
+        "id": "ddCE7H3yHts",
+        "title": "Lec 24 Reinforcement Learning for Language Model Allignment",
+        "duration": "53:59"
+      },
+      {
+        "id": "X3PkVU9Hetw",
+        "title": "Lec 25 Reward Modelling",
+        "duration": "46:28"
+      }
+    ]
+  },
+  {
+    "slug": "deep-generative-models",
+    "title": "Deep Generative Models",
+    "subject": "Deep learning",
+    "source": "IISc · Classroom",
+    "playlist": "PLL1s8qiaGy0LwIajdxKZr_FRL7KZeQK9r",
+    "lessons": [
+      {
+        "id": "dNJsaX0C1fg",
+        "title": "Lec1 - Deep Generative Models Intro to Probability theory 1",
+        "duration": "3:07:24"
+      },
+      {
+        "id": "SkbrWcPTpzs",
+        "title": "Lec - 2 - Deep Generative Models Intro to Probability theory 2",
+        "duration": "3:10:26"
+      },
+      {
+        "id": "uQvtdAPjKqI",
+        "title": "Lec 3 - Deep Generative Models Intro to Generative Modelling",
+        "duration": "3:10:11"
+      },
+      {
+        "id": "8qzXJh2owLU",
+        "title": "Lec 4 - Deep Generative Models Variational Divergence Minimization",
+        "duration": "3:03:53"
+      },
+      {
+        "id": "wQeMcnV_B-k",
+        "title": "Lec 5 - Deep Generative Models Generative Adverarial NetowrksGANs",
+        "duration": "1:34:46"
+      },
+      {
+        "id": "1Xz9ijkMAT8",
+        "title": "Lec 5a - Deep Generative Models GAN Training",
+        "duration": "1:02:16"
+      },
+      {
+        "id": "_QCsp4ZdKLU",
+        "title": "Lec 6 - Deep Generative Models GAN variants and Applications",
+        "duration": "2:40:24"
+      },
+      {
+        "id": "5FxZkHrGgJQ",
+        "title": "Lec 7 - Deep Generative Models GAN variants and Applications",
+        "duration": "3:02:28"
+      },
+      {
+        "id": "6-sBD4YIi6Q",
+        "title": "Lec 7a - Deep Generative Models GAN variants and Applications",
+        "duration": "12:01"
+      },
+      {
+        "id": "PM1dQTlwHWY",
+        "title": "Lec 8 - Deep Generative Models WGANS Intro Latent Variable Models",
+        "duration": "2:55:08"
+      },
+      {
+        "id": "c475SLygCK4",
+        "title": "Lec 9 - Deep Generative Models Variational Auto Encoders",
+        "duration": "2:57:33"
+      },
+      {
+        "id": "QxcxTYZ62TI",
+        "title": "Lec 10 - Deep Generative Models VAEs beta VAE VQ VAEs",
+        "duration": "2:44:14"
+      },
+      {
+        "id": "D-JQVOodqmg",
+        "title": "Lec 11 - Deep Generative Models Diffusion models part 1 Formulation",
+        "duration": "2:45:19"
+      },
+      {
+        "id": "chJt2HEwuwU",
+        "title": "Lec 12 - Deep Generative Models Diffusion Models part 2 Implementation",
+        "duration": "2:40:24"
+      },
+      {
+        "id": "TEEwwvPZBZc",
+        "title": "Lec 13 - Deep Generative Models Self supervised learning Noise contrastive estimation",
+        "duration": "2:37:57"
+      },
+      {
+        "id": "6eKnv52CTPM",
+        "title": "Lec 14 - Deep Generative Models Knowledge distillation Transformers",
+        "duration": "2:23:22"
+      },
+      {
+        "id": "oFNQkSalEV4",
+        "title": "Deep Generative Models Tutorial Error back propagation",
+        "duration": "1:07:58"
+      },
+      {
+        "id": "wjFSuXgeHrY",
+        "title": "Deep Generative Models Tutorial Probability theory",
+        "duration": "50:46"
+      },
+      {
+        "id": "CL0wlAkLx6Y",
+        "title": "Deep Generative Models Tutorials CNNs",
+        "duration": "1:08:20"
+      },
+      {
+        "id": "EjhiullBSv8",
+        "title": "Deep Generative Models Tutorials GANs",
+        "duration": "57:27"
+      }
+    ]
+  }
+]

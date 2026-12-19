@@ -94,6 +94,16 @@ export function isPracticeComplete(day: PracticeDay): boolean {
 }
 
 export const progressActions = {
+  setCourse(slug: string, currentVideo: string, done: string[]) {
+    const state = current();
+    commit({
+      ...state,
+      videoCourses: {
+        ...state.videoCourses,
+        [slug]: { current: currentVideo, done },
+      },
+    });
+  },
   completeLesson(day: number, score: number) {
     const lesson = getLesson(day);
     if (!lesson) return;

@@ -48,8 +48,8 @@ export default function LandingPage() {
             >
               Features
             </Link>
-            <Link href="/dashboard" className="font-medium">
-              Open app
+            <Link href="/subjects" className="font-medium">
+              My subjects
             </Link>
           </div>
         </nav>
