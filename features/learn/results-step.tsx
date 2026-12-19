@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Checkpoint } from "./checkpoint";
 import { Flame, RotateCcw, Trophy } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -10,6 +11,7 @@ import { cn } from "@/lib/utils";
 import type { Lesson } from "@/features/curriculum/types";
 import type { QuizScore } from "./exercises";
 
+import { PASS_SCORE } from "./sentences";
 interface ResultsStepProps {
   lesson: Lesson;
   score: QuizScore;
@@ -32,6 +34,7 @@ export function ResultsStep({
   nextDay,
   onRetry,
 }: ResultsStepProps) {
+  const passed = score.percent >= PASS_SCORE;
   return (
     <section
       aria-labelledby="results-heading"
@@ -49,7 +52,11 @@ export function ResultsStep({
           {headline(score.percent)}
         </h2>
         <p className="text-muted-foreground text-sm">
-          You finished “{lesson.title}”.
+          {passed
+            ? "Lesson complete."
+            : "Reach " +
+              PASS_SCORE +
+              "% to pass. Earlier completions are kept."}
         </p>
       </div>
 
@@ -71,7 +78,7 @@ export function ResultsStep({
             <p className="text-2xl font-semibold tabular-nums">
               {lesson.words.length}
             </p>
-            <p className="text-muted-foreground text-xs">New words</p>
+            <p className="text-muted-foreground text-xs">Lesson words</p>
           </div>
         </CardContent>
       </Card>
@@ -84,10 +91,12 @@ export function ResultsStep({
       )}
 
       <p className="text-muted-foreground text-sm">
-        Your new words are now in your review queue. They come back at spaced
-        intervals so they stick.
+        {passed
+          ? "Your words are in your spaced review queue."
+          : "Review the lesson or retry with a fresh set of questions."}
       </p>
 
+      {passed && <Checkpoint day={lesson.day} />}
       <div className="flex flex-col-reverse justify-center gap-2 sm:flex-row">
         <Button
           variant="outline"
@@ -98,7 +107,14 @@ export function ResultsStep({
           <RotateCcw data-icon="inline-start" aria-hidden />
           Try the quiz again
         </Button>
-        {nextDay !== null ? (
+        {!passed ? (
+          <Link
+            href="/learn"
+            className={buttonVariants({ variant: "outline" })}
+          >
+            Review lessons
+          </Link>
+        ) : nextDay !== null ? (
           <Link
             href={`/learn/${nextDay}`}
             className={cn(buttonVariants({ size: "lg" }), "h-10 px-5")}

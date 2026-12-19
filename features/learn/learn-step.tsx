@@ -13,6 +13,7 @@ import { getWordImage } from "@/features/curriculum/images";
 import type { Lesson, Word } from "@/features/curriculum/types";
 import { ListenThrough } from "@/features/learn/listen-through";
 
+import { scenario } from "./sentences";
 interface LearnStepProps {
   lesson: Lesson;
   onContinue: () => void;
@@ -22,7 +23,7 @@ function PictureCard({ word }: { word: Word }) {
   const image = getWordImage(word.id, "large");
   if (!image) return null;
   return (
-    <li className="bg-card overflow-hidden rounded-2xl border">
+    <li className="bg-card min-w-0 overflow-hidden rounded-2xl border">
       <WordPicture
         image={image}
         alt={word.en}
@@ -30,13 +31,17 @@ function PictureCard({ word }: { word: Word }) {
         sizes="(min-width: 640px) 320px, 50vw"
         className="aspect-[4/3] w-full"
       />
-      <div className="flex items-center gap-2 p-3">
+      <div className="flex flex-wrap items-center gap-2 p-3">
         <SpeakButton text={word.ar} />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">{word.en}</p>
-          <p className="text-muted-foreground truncate text-xs">{word.tr}</p>
+        <div className="min-w-0 flex-1 basis-24">
+          <p className="text-sm font-medium break-words">{word.en}</p>
+          <p className="text-muted-foreground text-xs break-words">{word.tr}</p>
         </div>
-        <ArabicText text={word.ar} size="lg" />
+        <ArabicText
+          text={word.ar}
+          size="md"
+          className="max-w-full [overflow-wrap:anywhere]"
+        />
       </div>
     </li>
   );
@@ -44,18 +49,23 @@ function PictureCard({ word }: { word: Word }) {
 
 function WordRow({ word }: { word: Word }) {
   return (
-    <li className="bg-card hover:bg-muted/40 flex items-center gap-3 rounded-xl border p-3 transition-colors">
+    <li className="bg-card hover:bg-muted/40 flex min-w-0 flex-wrap items-center gap-3 rounded-xl border p-3 transition-colors">
       <SpeakButton text={word.ar} />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">{word.en}</p>
-        <p className="text-muted-foreground truncate text-xs">{word.tr}</p>
+      <div className="min-w-0 flex-1 basis-24">
+        <p className="text-sm font-medium break-words">{word.en}</p>
+        <p className="text-muted-foreground text-xs break-words">{word.tr}</p>
       </div>
-      <ArabicText text={word.ar} size="lg" />
+      <ArabicText
+        text={word.ar}
+        size="md"
+        className="max-w-full [overflow-wrap:anywhere]"
+      />
     </li>
   );
 }
 
 export function LearnStep({ lesson, onContinue }: LearnStepProps) {
+  const task = scenario(lesson.day);
   const pictured = lesson.words.filter((w) => getWordImage(w.id));
   const plain = lesson.words.filter((w) => !getWordImage(w.id));
 
@@ -105,6 +115,27 @@ export function LearnStep({ lesson, onContinue }: LearnStepProps) {
         )}
       </div>
 
+      {task && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Use it in a sentence</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex items-center gap-3">
+              <SpeakButton text={task.model} />
+              <ArabicText
+                text={task.model}
+                size="lg"
+                className="min-w-0 [overflow-wrap:anywhere]"
+              />
+            </div>
+            <p>{task.meaning}</p>
+            <p className="text-muted-foreground text-sm">
+              Say it aloud. <MixedText text={task.hint} />
+            </p>
+          </CardContent>
+        </Card>
+      )}
       <div className="flex justify-end">
         <Button size="lg" className="h-10 px-5" onClick={onContinue}>
           Start listening

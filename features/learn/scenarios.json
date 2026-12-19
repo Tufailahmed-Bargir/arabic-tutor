@@ -1,0 +1,401 @@
+{
+  "9": {
+    "meaning": "Good morning.",
+    "model": "صباح الخير",
+    "prompt": "Reply to a morning greeting.",
+    "target": "صباح النور",
+    "hint": "Reply with النور in place of الخير."
+  },
+  "10": {
+    "meaning": "I am a student (male).",
+    "model": "أنا طالب",
+    "prompt": "Say “She is a student.”",
+    "target": "هي طالبة",
+    "hint": "The feminine noun ends in ة. No present-tense “is” is needed."
+  },
+  "11": {
+    "meaning": "My name is Ali.",
+    "model": "اسمي علي",
+    "prompt": "Introduce yourself as Sara.",
+    "target": "اسمي سارة",
+    "hint": "The ending ي means “my” here."
+  },
+  "12": {
+    "meaning": "I have two books.",
+    "model": "عندي كتابان",
+    "prompt": "Say “I have three books.”",
+    "target": "عندي ثلاثة كتب",
+    "hint": "Use the plural كتب after ثلاثة."
+  },
+  "13": {
+    "meaning": "This is my father.",
+    "model": "هذا أبي",
+    "prompt": "Introduce your mother in the same way.",
+    "target": "هذه أمي",
+    "hint": "Switch both the pointing word and the family word."
+  },
+  "14": {
+    "meaning": "The car is red.",
+    "model": "السيارة حمراء",
+    "prompt": "Say “The car is white.”",
+    "target": "السيارة بيضاء",
+    "hint": "Use the feminine colour form بيضاء."
+  },
+  "15": {
+    "meaning": "I want water.",
+    "model": "أريد ماء",
+    "prompt": "Ask for tea using the same pattern.",
+    "target": "أريد شايًا",
+    "hint": "Tea is شاي. The final ا marks the indefinite object here."
+  },
+  "16": {
+    "meaning": "The key is in the room.",
+    "model": "المفتاح في الغرفة",
+    "prompt": "Say the key is in the kitchen.",
+    "target": "المفتاح في المطبخ",
+    "hint": "Keep في before the new location."
+  },
+  "17": {
+    "meaning": "Today is Friday.",
+    "model": "اليوم الجمعة",
+    "prompt": "Say today is Saturday.",
+    "target": "اليوم السبت",
+    "hint": "Saturday is السبت."
+  },
+  "18": {
+    "meaning": "Where is the house?",
+    "model": "أين البيت",
+    "prompt": "Ask where the school is.",
+    "target": "أين المدرسة",
+    "hint": "Start with أين and use المدرسة for the school."
+  },
+  "19": {
+    "meaning": "I read a book.",
+    "model": "أقرأ كتابًا",
+    "prompt": "Say “I write a letter.”",
+    "target": "أكتب رسالة",
+    "hint": "Use أكتب for I write and رسالة for a letter."
+  },
+  "20": {
+    "meaning": "The house is big.",
+    "model": "البيت كبير",
+    "prompt": "Say “The room is big.”",
+    "target": "الغرفة كبيرة",
+    "hint": "Match the adjective to the feminine noun."
+  },
+  "21": {
+    "meaning": "The bank is near the market.",
+    "model": "البنك قريب من السوق",
+    "prompt": "Say the bank is near the mosque.",
+    "target": "البنك قريب من المسجد",
+    "hint": "Use قريب من followed by the place."
+  },
+  "22": {
+    "meaning": "My head hurts.",
+    "model": "رأسي يؤلمني",
+    "prompt": "Say “My stomach hurts.”",
+    "target": "بطني يؤلمني",
+    "hint": "Change the body part to بطني."
+  },
+  "23": {
+    "meaning": "The weather is hot today.",
+    "model": "الجو حار اليوم",
+    "prompt": "Say the weather is cold today.",
+    "target": "الجو بارد اليوم",
+    "hint": "Use بارد for cold."
+  },
+  "24": {
+    "meaning": "Please speak slowly.",
+    "model": "تكلم ببطء من فضلك",
+    "prompt": "Ask a man to repeat, using the same polite ending.",
+    "target": "أعد من فضلك",
+    "hint": "أعد means repeat when addressing one man."
+  },
+  "25": {
+    "meaning": "This is a book.",
+    "model": "هذا كتاب",
+    "prompt": "Point out a distant book instead.",
+    "target": "ذلك كتاب",
+    "hint": "ذلك points to a masculine object further away."
+  },
+  "26": {
+    "meaning": "This is my pen.",
+    "model": "هذا قلمي",
+    "prompt": "Say “This is her pen.”",
+    "target": "هذا قلمها",
+    "hint": "Replace the possessive ending ي with ها."
+  },
+  "27": {
+    "meaning": "I am from Egypt.",
+    "model": "أنا من مصر",
+    "prompt": "Say you are from India.",
+    "target": "أنا من الهند",
+    "hint": "India takes the article in الهند."
+  },
+  "28": {
+    "meaning": "He is a doctor.",
+    "model": "هو طبيب",
+    "prompt": "Say “She is a doctor.”",
+    "target": "هي طبيبة",
+    "hint": "Change the pronoun and add ة to the job."
+  },
+  "29": {
+    "meaning": "I am tired (male).",
+    "model": "أنا متعب",
+    "prompt": "Say the same as a woman.",
+    "target": "أنا متعبة",
+    "hint": "The speaker’s gender changes the adjective."
+  },
+  "30": {
+    "meaning": "How are you?",
+    "model": "كيف حالك",
+    "prompt": "Reply “I am fine, thank you.”",
+    "target": "أنا بخير شكرًا",
+    "hint": "Use بخير and close with شكرًا."
+  },
+  "31": {
+    "meaning": "I like coffee.",
+    "model": "أحب القهوة",
+    "prompt": "Say you do not like coffee.",
+    "target": "لا أحب القهوة",
+    "hint": "Put لا before the present verb."
+  },
+  "32": {
+    "meaning": "I have eleven books.",
+    "model": "عندي أحد عشر كتابًا",
+    "prompt": "Say you have thirteen books.",
+    "target": "عندي ثلاثة عشر كتابًا",
+    "hint": "After numbers 11–99 the counted noun is singular."
+  },
+  "33": {
+    "meaning": "The price is twenty riyals.",
+    "model": "السعر عشرون ريالًا",
+    "prompt": "Say the price is fifty riyals.",
+    "target": "السعر خمسون ريالًا",
+    "hint": "Fifty is خمسون here."
+  },
+  "34": {
+    "meaning": "It is three o’clock.",
+    "model": "الساعة الثالثة",
+    "prompt": "Say it is four o’clock.",
+    "target": "الساعة الرابعة",
+    "hint": "Use a feminine ordinal with الساعة."
+  },
+  "35": {
+    "meaning": "It rains in winter.",
+    "model": "تمطر في الشتاء",
+    "prompt": "Say it rains in spring.",
+    "target": "تمطر في الربيع",
+    "hint": "Use في before الربيع."
+  },
+  "36": {
+    "meaning": "I read every day.",
+    "model": "أقرأ كل يوم",
+    "prompt": "Say you read every week.",
+    "target": "أقرأ كل أسبوع",
+    "hint": "Use كل with the singular word أسبوع."
+  },
+  "37": {
+    "meaning": "I wake up at six.",
+    "model": "أستيقظ في السادسة",
+    "prompt": "Say you wake up at seven.",
+    "target": "أستيقظ في السابعة",
+    "hint": "Use السابعة for seven o’clock."
+  },
+  "38": {
+    "meaning": "I study Arabic.",
+    "model": "أدرس العربية",
+    "prompt": "Tell one man “You study Arabic.”",
+    "target": "أنت تدرس العربية",
+    "hint": "Use the explicit pronoun and change أدرس to تدرس."
+  },
+  "39": {
+    "meaning": "He works here.",
+    "model": "هو يعمل هنا",
+    "prompt": "Say “We work here.”",
+    "target": "نحن نعمل هنا",
+    "hint": "Use نحن and the prefix ن."
+  },
+  "40": {
+    "meaning": "I went to the market.",
+    "model": "ذهبت إلى السوق",
+    "prompt": "Say you went to school.",
+    "target": "ذهبت إلى المدرسة",
+    "hint": "Keep the past form and change the destination."
+  },
+  "41": {
+    "meaning": "I went to work.",
+    "model": "ذهبت إلى العمل",
+    "prompt": "Say you did not go to work using لم.",
+    "target": "لم أذهب إلى العمل",
+    "hint": "لم takes the present stem even though the meaning is past."
+  },
+  "42": {
+    "meaning": "I travel today.",
+    "model": "أسافر اليوم",
+    "prompt": "Say you will travel tomorrow using سـ.",
+    "target": "سأسافر غدًا",
+    "hint": "Attach س to the verb and use غدًا."
+  },
+  "43": {
+    "meaning": "I can read.",
+    "model": "أستطيع أن أقرأ",
+    "prompt": "Say you can write.",
+    "target": "أستطيع أن أكتب",
+    "hint": "Keep أن before the second verb."
+  },
+  "44": {
+    "meaning": "I read and write.",
+    "model": "أقرأ وأكتب",
+    "prompt": "Say “I read but I do not write.”",
+    "target": "أقرأ لكنني لا أكتب",
+    "hint": "Use لكنني for “but I” and لا to negate the verb."
+  },
+  "45": {
+    "meaning": "The book is on the table.",
+    "model": "الكتاب على الطاولة",
+    "prompt": "Say the book is under the table.",
+    "target": "الكتاب تحت الطاولة",
+    "hint": "Use تحت for under."
+  },
+  "46": {
+    "meaning": "Turn right.",
+    "model": "انعطف يمينًا",
+    "prompt": "Tell one man to turn left.",
+    "target": "انعطف يسارًا",
+    "hint": "Change the direction to يسارًا."
+  },
+  "47": {
+    "meaning": "I go by bus.",
+    "model": "أذهب بالحافلة",
+    "prompt": "Say you go by train.",
+    "target": "أذهب بالقطار",
+    "hint": "Attach ب to القطار."
+  },
+  "48": {
+    "meaning": "I have a reservation for one night.",
+    "model": "عندي حجز لليلة واحدة",
+    "prompt": "Say your reservation is for two nights.",
+    "target": "عندي حجز لليلتين",
+    "hint": "Use the dual ending ين after ل."
+  },
+  "49": {
+    "meaning": "I wear a white shirt.",
+    "model": "أرتدي قميصًا أبيض",
+    "prompt": "Say you wear a black shirt.",
+    "target": "أرتدي قميصًا أسود",
+    "hint": "Put أسود after the noun."
+  },
+  "50": {
+    "meaning": "How much is this shirt?",
+    "model": "بكم هذا القميص",
+    "prompt": "Ask how much this bag costs.",
+    "target": "بكم هذه الحقيبة",
+    "hint": "Use feminine هذه with الحقيبة."
+  },
+  "51": {
+    "meaning": "I want a kilo of apples.",
+    "model": "أريد كيلو من التفاح",
+    "prompt": "Ask for a kilo of bananas.",
+    "target": "أريد كيلو من الموز",
+    "hint": "Use الموز after من."
+  },
+  "52": {
+    "meaning": "Tea, please.",
+    "model": "شاي من فضلك",
+    "prompt": "Order coffee politely.",
+    "target": "قهوة من فضلك",
+    "hint": "Replace the drink and keep the polite ending."
+  },
+  "53": {
+    "meaning": "I have pain in my back.",
+    "model": "عندي ألم في ظهري",
+    "prompt": "Tell a doctor you have pain in your chest.",
+    "target": "عندي ألم في صدري",
+    "hint": "Use صدري for my chest."
+  },
+  "54": {
+    "meaning": "I study at the library.",
+    "model": "أدرس في المكتبة",
+    "prompt": "Say you study at home.",
+    "target": "أدرس في البيت",
+    "hint": "Use في البيت for at home."
+  },
+  "55": {
+    "meaning": "The meeting starts at nine.",
+    "model": "يبدأ الاجتماع في التاسعة",
+    "prompt": "Say the meeting starts at ten.",
+    "target": "يبدأ الاجتماع في العاشرة",
+    "hint": "Use العاشرة for ten o’clock."
+  },
+  "56": {
+    "meaning": "I like reading in my spare time.",
+    "model": "أحب القراءة في وقت فراغي",
+    "prompt": "Say you like swimming in your spare time.",
+    "target": "أحب السباحة في وقت فراغي",
+    "hint": "Use السباحة as the activity noun."
+  },
+  "57": {
+    "meaning": "The cat is sleeping.",
+    "model": "القطة نائمة",
+    "prompt": "Say the dog is sleeping.",
+    "target": "الكلب نائم",
+    "hint": "Use the masculine form نائم with الكلب."
+  },
+  "58": {
+    "meaning": "I see trees in the garden.",
+    "model": "أرى أشجارًا في الحديقة",
+    "prompt": "Say you see flowers in the garden.",
+    "target": "أرى أزهارًا في الحديقة",
+    "hint": "Use أزهارًا as the object."
+  },
+  "59": {
+    "meaning": "This house is bigger than my house.",
+    "model": "هذا البيت أكبر من بيتي",
+    "prompt": "Say “This house is smaller than my house.”",
+    "target": "هذا البيت أصغر من بيتي",
+    "hint": "Use أصغر من to compare sizes."
+  },
+  "60": {
+    "meaning": "The car is new.",
+    "model": "السيارة جديدة",
+    "prompt": "Say the cars are new.",
+    "target": "السيارات جديدة",
+    "hint": "Nonhuman plurals take feminine singular agreement."
+  },
+  "61": {
+    "meaning": "Send me a message.",
+    "model": "أرسل لي رسالة",
+    "prompt": "Ask one man to send you a photo.",
+    "target": "أرسل لي صورة",
+    "hint": "Keep لي and replace the object with صورة."
+  },
+  "62": {
+    "meaning": "In my opinion, the book is useful.",
+    "model": "في رأيي الكتاب مفيد",
+    "prompt": "Say the lesson is useful in your opinion.",
+    "target": "في رأيي الدرس مفيد",
+    "hint": "Use الدرس after في رأيي."
+  },
+  "63": {
+    "meaning": "What do you mean?",
+    "model": "ماذا تقصد",
+    "prompt": "Ask a man “What do you suggest?”",
+    "target": "ماذا تقترح",
+    "hint": "Use تقترح for you suggest."
+  },
+  "64": {
+    "meaning": "I am sorry for the delay.",
+    "model": "أنا آسف على التأخير",
+    "prompt": "Apologise for the delay as a woman.",
+    "target": "أنا آسفة على التأخير",
+    "hint": "Change آسف to آسفة."
+  },
+  "65": {
+    "meaning": "See you tomorrow.",
+    "model": "أراك غدًا",
+    "prompt": "Say you will see the person next week.",
+    "target": "أراك الأسبوع القادم",
+    "hint": "Put القادم after الأسبوع."
+  }
+}

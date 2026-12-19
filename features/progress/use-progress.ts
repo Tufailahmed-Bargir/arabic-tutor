@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { PASS_SCORE } from "@/features/learn/pass-score";
 import { getLesson } from "@/features/curriculum/lessons";
 import { recordOutcomes } from "@/features/hifz/progress";
 import { toDateKey, addDays } from "@/lib/date";
@@ -94,6 +95,22 @@ export function isPracticeComplete(day: PracticeDay): boolean {
 }
 
 export const progressActions = {
+  finishReading(index: number) {
+    const s = current();
+    if (
+      !Number.isInteger(index) ||
+      index < 0 ||
+      index > 7 ||
+      s.readingGroups?.includes(index)
+    )
+      return;
+    commit(
+      withActivity(
+        { ...s, readingGroups: [...(s.readingGroups ?? []), index] },
+        toDateKey(),
+      ),
+    );
+  },
   setCourse(slug: string, currentVideo: string, done: string[]) {
     const state = current();
     commit({
@@ -105,6 +122,7 @@ export const progressActions = {
     });
   },
   completeLesson(day: number, score: number) {
+    if (!Number.isInteger(score) || score < PASS_SCORE || score > 100) return;
     const lesson = getLesson(day);
     if (!lesson) return;
     const today = toDateKey();

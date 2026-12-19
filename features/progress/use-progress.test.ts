@@ -52,3 +52,11 @@ describe("recordTalkSession", () => {
     expect(getProgress().talkSessions).toBe(1);
   });
 });
+test("an unsuccessful attempt neither unlocks a lesson nor wipes an earlier pass", () => {
+  progressActions.completeLesson(FIRST, 0);
+  progressActions.completeLesson(FIRST, 79);
+  expect(getProgress().completed[String(FIRST)]).toBeUndefined();
+  progressActions.completeLesson(FIRST, 80);
+  progressActions.completeLesson(FIRST, 30);
+  expect(getProgress().completed[String(FIRST)]?.score).toBe(80);
+});

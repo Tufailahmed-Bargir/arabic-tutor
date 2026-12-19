@@ -22,11 +22,15 @@ import { ExerciseRunner } from "./exercise-runner";
 import { LearnStep } from "./learn-step";
 import { ResultsStep } from "./results-step";
 
-type Step = "learn" | "listen" | "quiz" | "results";
+import { SentenceStep } from "./sentence-step";
+import { PASS_SCORE } from "./sentences";
+
+type Step = "sentence" | "learn" | "listen" | "quiz" | "results";
 
 const STEPS: readonly { id: Step; label: string }[] = [
   { id: "learn", label: "Learn" },
   { id: "listen", label: "Listen" },
+  { id: "sentence", label: "Write" },
   { id: "quiz", label: "Quiz" },
   { id: "results", label: "Results" },
 ];
@@ -87,6 +91,12 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
 
   function finishQuiz(results: ExerciseResult[]) {
     const final = scoreResults(results);
+    if (final.percent < PASS_SCORE) {
+      setScore(final);
+      setStep("results");
+      toast.info("Try again to reach " + PASS_SCORE + "%.");
+      return;
+    }
     const previous = progress?.completed[String(lesson.day)]?.score;
     if (previous === undefined || final.percent > previous) {
       progressActions.completeLesson(lesson.day, final.percent);
@@ -120,7 +130,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
           <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
           All lessons
         </Link>
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="space-y-1">
             <Badge variant="secondary">
               Day {lesson.day} · {lesson.unit}
@@ -129,7 +139,11 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
               {lesson.title}
             </h1>
           </div>
-          <ArabicText text={lesson.titleAr} size="xl" className="shrink-0" />
+          <ArabicText
+            text={lesson.titleAr}
+            size="lg"
+            className="max-w-full [overflow-wrap:anywhere]"
+          />
         </div>
         <Stepper current={step} />
       </header>
@@ -142,10 +156,13 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
           <ExerciseRunner
             exercises={listenRound}
             label="Listen"
-            finishLabel="Start the quiz"
+            finishLabel="Practise sentences"
             autoPlayAudio
-            onFinish={() => setStep("quiz")}
+            onFinish={() => setStep("sentence")}
           />
+        )}
+        {step === "sentence" && (
+          <SentenceStep day={lesson.day} onContinue={() => setStep("quiz")} />
         )}
         {step === "quiz" && (
           <ExerciseRunner

@@ -10,6 +10,10 @@ const cardSchema = z.object({
 
 export const progressSchema = z.object({
   version: z.literal(1),
+  readingGroups: z
+    .array(z.number().int().min(0).max(7))
+    .optional()
+    .catch(undefined),
   videoCourses: z
     .record(
       z.string(),

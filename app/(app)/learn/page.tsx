@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { AlphabetPrimer } from "@/features/learn/alphabet-primer";
 import { LessonList } from "@/features/learn/lesson-list";
 
 export const metadata: Metadata = {
@@ -15,9 +16,11 @@ export default function LearnPage() {
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">Lessons</h1>
         <p className="text-muted-foreground text-sm">
-          One short lesson a day: learn, listen, then test yourself.
+          Listen, write a new sentence and score 80% on the quiz to complete
+          each lesson.
         </p>
       </header>
+      <AlphabetPrimer />
       <LessonList />
     </div>
   );

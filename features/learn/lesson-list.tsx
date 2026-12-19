@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Checkpoint } from "./checkpoint";
 import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
 
 import { ArabicText } from "@/components/arabic-text";
@@ -178,6 +179,7 @@ export function LessonList() {
               );
             })}
           </ul>
+          <Checkpoint day={unit.lessons[unit.lessons.length - 1].day} />
         </section>
       ))}
     </div>
