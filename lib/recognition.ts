@@ -97,9 +97,15 @@ const FATAL_ERRORS = new Set([
 const RAPID_RESTART_MS = 1000;
 const MAX_RAPID_RESTARTS = 5;
 
+export interface StreamFinalMetadata {
+  confidence?: number;
+  startMs?: number;
+  endMs?: number;
+}
+
 export interface StreamHandlers {
   /** A finished segment of speech; it will not change again. */
-  onFinal: (text: string) => void;
+  onFinal: (text: string, metadata?: StreamFinalMetadata) => void;
   /** The segment currently being heard, which may still change. Empty when it settles. */
   onInterim: (text: string) => void;
   /** The session cannot continue (permission revoked, offline, unsupported language…). */

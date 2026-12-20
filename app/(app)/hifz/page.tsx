@@ -13,9 +13,9 @@ const amiriQuran = Amiri_Quran({
 });
 
 export const metadata: Metadata = {
-  title: "Hifz checker",
+  title: "Hifz checker — word-level Quran practice",
   description:
-    "Recite a surah from memory and see word by word what you recited correctly, what you missed and which ayat need more work.",
+    "Recite a passage from memory in follow-along, hidden or blind mode. Get word-level feedback and a review queue. Compares recognized Arabic words only; it does not grade tajweed, short vowels or makhraj.",
   robots: { index: false, follow: false },
 };
 
@@ -29,9 +29,11 @@ export default function HifzPage() {
           Hifz checker
         </h1>
         <p className="text-muted-foreground text-sm">
-          Choose a passage and recite it from memory. Follow the highlighted
-          word as you recite. The checker compares recognized Arabic words, so
-          it cannot grade tajweed or short vowels.
+          Choose a passage and recite from memory in follow-along, hidden or
+          blind mode. Word-level feedback marks what was matched, missed, added
+          or uncertain, and a review queue keeps recurring mistakes together.
+          The checker compares recognized Arabic words only; it cannot grade
+          tajweed, short vowels, makhraj or stopping conventions.
         </p>
       </header>
       <HifzClient />
@@ -48,9 +50,11 @@ export default function HifzPage() {
           (Quran Foundation), shown in the Amiri Quran typeface.
         </p>
         <p>
-          On a configured desktop, offline recognition keeps audio on this PC.
-          Otherwise, your browser may send speech to its recognition service.
-          Automatic marks are a guide.{" "}
+          On a configured desktop, offline recognition keeps audio in memory on
+          this PC. Elsewhere, browser speech stays off until you explicitly turn
+          it on and may send speech to the browser&apos;s recognition service.
+          Hifz never saves audio. Automatic marks are a guide, not a certificate
+          of memorisation.{" "}
           <Link href="/credits" className="underline underline-offset-4">
             Credits
           </Link>

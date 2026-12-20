@@ -4,7 +4,13 @@ import { mergeRanges, covered } from "@/features/subjects/time";
 import { useSyncExternalStore } from "react";
 import { PASS_SCORE } from "@/features/learn/pass-score";
 import { getLesson } from "@/features/curriculum/lessons";
-import { recordOutcomes } from "@/features/hifz/progress";
+import {
+  applyHifzAttempt,
+  applyHifzMistakeEdit,
+  createHifzRunId,
+  type HifzAttemptDetails,
+  type HifzMistakeEdit,
+} from "@/features/hifz/progress";
 import { toDateKey, addDays } from "@/lib/date";
 import { isDue, newCard, review, type Rating } from "@/lib/srs";
 import {
@@ -12,6 +18,7 @@ import {
   createInitialState,
   loadState,
   saveState,
+  type HifzSettings,
   type ProgressState,
 } from "@/lib/storage";
 
@@ -269,28 +276,82 @@ export const progressActions = {
     );
   },
 
+  /** Records a full Hifz attempt, including word history, runs and ayah mastery. */
+  recordHifzAttempt(details: HifzAttemptDetails) {
+    const s = current();
+    if (s.hifzRuns[details.runId]) return;
+    const next = applyHifzAttempt(s, details);
+    if (next === s) return;
+    commit(withActivity(next, toDateKey()));
+  },
+
   /** Records which ayat of a hifz recitation were clean and which had mistakes. */
   recordHifz(
     surah: number,
     outcomes: readonly { ayah: number; clean: boolean }[],
   ) {
     if (outcomes.length === 0) return;
-    const today = toDateKey();
+    const ayahs = outcomes.map((outcome) => outcome.ayah);
+    const details: HifzAttemptDetails = {
+      runId: createHifzRunId(),
+      surah,
+      from: Math.min(...ayahs),
+      to: Math.max(...ayahs),
+      assisted: false,
+      outcomes,
+      words: [],
+      insertions: [],
+    };
     const s = current();
-    commit(
-      withActivity(
-        {
-          ...s,
-          hifz: recordOutcomes(
-            s.hifz,
-            surah,
-            outcomes,
-            new Date().toISOString(),
-          ),
-        },
-        today,
-      ),
-    );
+    const next = applyHifzAttempt(s, details);
+    if (next === s) return;
+    commit(withActivity(next, toDateKey()));
+  },
+
+  /** Dismisses a false mistake flag or marks a missed mistake, keeping counts exact. */
+  editHifzMistake(edit: HifzMistakeEdit) {
+    const s = current();
+    const next = applyHifzMistakeEdit(s, edit);
+    if (next === s) return;
+    commit(next);
+  },
+
+  setHifzSettings(patch: Partial<HifzSettings>) {
+    const s = current();
+    const old = s.hifzSettings;
+    const next = { ...old };
+    if (
+      patch.mode === "hidden" ||
+      patch.mode === "follow" ||
+      patch.mode === "blind"
+    ) {
+      next.mode = patch.mode;
+    }
+    if (typeof patch.pauseOnError === "boolean") {
+      next.pauseOnError = patch.pauseOnError;
+    }
+    if (typeof patch.alerts === "boolean") next.alerts = patch.alerts;
+    if (
+      next.mode === old.mode &&
+      next.pauseOnError === old.pauseOnError &&
+      next.alerts === old.alerts
+    ) {
+      return;
+    }
+    commit({ ...s, hifzSettings: next });
+  },
+
+  /** Deletes Hifz progress, word history and runs, leaving courses, lessons and cards intact. */
+  clearHifz() {
+    const s = current();
+    if (
+      Object.keys(s.hifz).length === 0 &&
+      Object.keys(s.hifzHistory).length === 0 &&
+      Object.keys(s.hifzRuns).length === 0
+    ) {
+      return;
+    }
+    commit({ ...s, hifz: {}, hifzHistory: {}, hifzRuns: {} });
   },
 
   reset() {

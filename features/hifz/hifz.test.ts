@@ -9,6 +9,7 @@ import { ayahStrength, recordOutcomes, surahStrengths } from "./progress";
 import { SURAHS, surahWords } from "./quran";
 import {
   applyFinal,
+  CONFIDENCE_THRESHOLD,
   createSession,
   expectedForms,
   finishSession,
@@ -36,6 +37,16 @@ function statuses(expected: string, heard: string, complete = true) {
   return alignWords(tokenize(expected), tokenize(heard), {
     complete,
   }).results.map((r) => r.status);
+}
+
+function heardAyah(
+  words: readonly { ayah: number; imlaei: string }[],
+  ayah: number,
+): string {
+  return words
+    .filter((word) => word.ayah === ayah)
+    .map((word) => matchForm(word.imlaei))
+    .join(" ");
 }
 
 describe("normalizeQuranic", () => {
@@ -369,13 +380,31 @@ describe("recitation safeguards", () => {
     expect(result.ayahOutcomes).toEqual([]);
   });
 });
-test("a new word inside a phrase is flagged while a restart is tolerated", () => {
-  expect(statuses("قل هو الله احد", "قل هو رب الله احد")).toContain("wrong");
-  expect(statuses("قل هو الله احد", "قل هو هو الله احد")).toEqual([
+test("a new word inside a phrase is inserted between words while a repetition is harmless", () => {
+  const expected = tokenize("قل هو الله احد");
+  const added = alignWords(expected, tokenize("قل هو رب الله احد"), {
+    complete: true,
+  });
+  expect(added.matched).toBe(4);
+  expect(added.results.map((r) => r.status)).toEqual([
     "correct",
     "correct",
     "correct",
     "correct",
+  ]);
+  expect(added.insertions).toEqual([{ before: 2, heard: "رب", kind: "added" }]);
+
+  const repeated = alignWords(expected, tokenize("قل هو هو الله احد"), {
+    complete: true,
+  });
+  expect(repeated.results.map((r) => r.status)).toEqual([
+    "correct",
+    "correct",
+    "correct",
+    "correct",
+  ]);
+  expect(repeated.insertions).toEqual([
+    { before: 2, heard: "هو", kind: "repeated" },
   ]);
 });
 test("all 114 surahs have complete ayat and usable recognition targets", () => {
@@ -388,4 +417,1008 @@ test("all 114 surahs have complete ayat and usable recognition targets", () => {
       [],
     );
   }
+});
+
+describe("word insertions and repetitions", () => {
+  const words = surahWords(load(112), 1, 1);
+  const forms = expectedForms(words);
+
+  test("an added word between expected words leaves both neighbours correct", () => {
+    const alignment = alignWords(forms, tokenize("قل هو رب الله احد"), {
+      complete: true,
+    });
+    expect(alignment.matched).toBe(4);
+    expect(alignment.consumed).toBe(5);
+    expect(alignment.results).toEqual([
+      { status: "correct", heard: "قل" },
+      { status: "correct", heard: "هو" },
+      { status: "correct", heard: "الله" },
+      { status: "correct", heard: "احد" },
+    ]);
+    expect(alignment.insertions).toEqual([
+      { before: 2, heard: "رب", kind: "added" },
+    ]);
+
+    const applied = applyFinal(
+      createSession(words.length),
+      forms,
+      "قل هو رب الله احد",
+    );
+    expect(applied.newMistakes).toBe(1);
+    expect(applied.session.cursor).toBe(4);
+    expect(applied.session.insertions).toEqual([
+      { before: 2, heard: "رب", kind: "added" },
+    ]);
+    const summary = summarize(words, applied.session);
+    expect(summary).toMatchObject({
+      correct: 4,
+      wrong: 0,
+      skipped: 0,
+      uncertain: 0,
+      total: 4,
+      reached: 4,
+      unreached: 0,
+      accuracy: 100,
+      firstPassCorrect: 4,
+      added: 1,
+      repeated: 0,
+      selfCorrected: 0,
+      ayahOutcomes: [{ ayah: 1, clean: false }],
+    });
+    expect(summary.mistakesByAyah).toEqual([]);
+    expect(summary.insertions).toEqual([
+      {
+        afterWordId: "112:1:2",
+        beforeWordId: "112:1:3",
+        beforeIndex: 2,
+        ayah: 1,
+        heard: "رب",
+        kind: "added",
+      },
+    ]);
+  });
+
+  test("a repeated word is a harmless insertion with no alert or duplicate credit", () => {
+    const alignment = alignWords(forms, tokenize("قل هو هو الله احد"), {
+      complete: true,
+    });
+    expect(alignment.matched).toBe(4);
+    expect(alignment.consumed).toBe(5);
+    expect(alignment.results.map((r) => r.status)).toEqual([
+      "correct",
+      "correct",
+      "correct",
+      "correct",
+    ]);
+    expect(alignment.insertions).toEqual([
+      { before: 2, heard: "هو", kind: "repeated" },
+    ]);
+
+    const applied = applyFinal(
+      createSession(words.length),
+      forms,
+      "قل هو هو الله احد",
+    );
+    expect(applied.newMistakes).toBe(0);
+    expect(applied.session.cursor).toBe(4);
+    const summary = summarize(words, applied.session);
+    expect(summary).toMatchObject({
+      correct: 4,
+      wrong: 0,
+      skipped: 0,
+      uncertain: 0,
+      total: 4,
+      reached: 4,
+      unreached: 0,
+      accuracy: 100,
+      firstPassCorrect: 4,
+      added: 0,
+      repeated: 1,
+      selfCorrected: 0,
+      ayahOutcomes: [{ ayah: 1, clean: true }],
+    });
+    expect(summary.mistakesByAyah).toEqual([]);
+    expect(summary.insertions).toEqual([
+      {
+        afterWordId: "112:1:2",
+        beforeWordId: "112:1:3",
+        beforeIndex: 2,
+        ayah: 1,
+        heard: "هو",
+        kind: "repeated",
+      },
+    ]);
+  });
+
+  test("words spoken after the passage end are recorded before the end gap", () => {
+    const alignment = alignWords(forms, tokenize("قل هو الله احد تمام"), {
+      complete: true,
+    });
+    expect(alignment.matched).toBe(4);
+    expect(alignment.consumed).toBe(5);
+    expect(alignment.results.every((r) => r.status === "correct")).toBe(true);
+    expect(alignment.insertions).toEqual([
+      { before: 4, heard: "تمام", kind: "added" },
+    ]);
+
+    const applied = applyFinal(
+      createSession(words.length),
+      forms,
+      "قل هو الله احد تمام",
+    );
+    expect(applied.newMistakes).toBe(1);
+    expect(isFinished(applied.session)).toBe(true);
+    const summary = summarize(words, applied.session);
+    expect(summary).toMatchObject({
+      correct: 4,
+      wrong: 0,
+      skipped: 0,
+      added: 1,
+      repeated: 0,
+      unreached: 0,
+      firstPassCorrect: 4,
+      ayahOutcomes: [{ ayah: 1, clean: false }],
+    });
+    expect(summary.insertions).toEqual([
+      {
+        afterWordId: "112:1:4",
+        beforeWordId: null,
+        beforeIndex: 4,
+        ayah: 1,
+        heard: "تمام",
+        kind: "added",
+      },
+    ]);
+  });
+});
+
+describe("skip confirmation and partial finish", () => {
+  const words = surahWords(load(112), 1, 1);
+  const forms = expectedForms(words);
+
+  test("confirms a single skipped word only once the next words arrive", () => {
+    const complete = alignWords(forms, tokenize("قل الله احد"), {
+      complete: true,
+    });
+    expect(complete.results).toEqual([
+      { status: "correct", heard: "قل" },
+      { status: "skipped", heard: null },
+      { status: "correct", heard: "الله" },
+      { status: "correct", heard: "احد" },
+    ]);
+
+    const partial = applyFinal(createSession(words.length), forms, "قل الله");
+    expect(partial.newMistakes).toBe(0);
+    expect(partial.session.cursor).toBe(1);
+    expect(partial.session.carry).toEqual(["الله"]);
+    expect(partial.session.results[0]).toEqual({
+      status: "correct",
+      heard: "قل",
+    });
+    expect(partial.session.results.slice(1).every((r) => r === undefined)).toBe(
+      true,
+    );
+    expect(partial.session.insertions).toEqual([]);
+
+    const confirmed = applyFinal(partial.session, forms, "احد");
+    expect(confirmed.newMistakes).toBe(1);
+    expect(confirmed.session.cursor).toBe(4);
+    expect(confirmed.session.carry).toEqual([]);
+    expect(confirmed.session.results).toEqual([
+      { status: "correct", heard: "قل" },
+      { status: "skipped", heard: null },
+      { status: "correct", heard: "الله" },
+      { status: "correct", heard: "احد" },
+    ]);
+    const summary = summarize(words, confirmed.session);
+    expect(summary).toMatchObject({
+      correct: 3,
+      wrong: 0,
+      skipped: 1,
+      uncertain: 0,
+      total: 4,
+      reached: 4,
+      unreached: 0,
+      accuracy: 75,
+      firstPassCorrect: 3,
+      added: 0,
+      repeated: 0,
+      selfCorrected: 0,
+      ayahOutcomes: [{ ayah: 1, clean: false }],
+    });
+    expect(summary.mistakesByAyah).toHaveLength(1);
+    expect(summary.mistakesByAyah[0]?.ayah).toBe(1);
+    expect(summary.mistakesByAyah[0]?.mistakes[0]).toMatchObject({
+      status: "skipped",
+      heard: null,
+      outcome: "skipped",
+      errorType: "skipped",
+    });
+    expect(summary.mistakesByAyah[0]?.mistakes[0]?.word.id).toBe("112:1:2");
+    expect(summary.firstMistake?.id).toBe("112:1:2");
+  });
+
+  test("finishing after the partial skip confirms it and leaves the tail unreached", () => {
+    const partial = applyFinal(createSession(words.length), forms, "قل الله");
+    const finished = finishSession(partial.session, forms);
+    expect(finished.cursor).toBe(3);
+    expect(finished.carry).toEqual([]);
+    expect(finished.results[2]).toEqual({
+      status: "correct",
+      heard: "الله",
+    });
+    expect(finished.results[3]).toBeUndefined();
+    const summary = summarize(words, finished);
+    expect(summary).toMatchObject({
+      correct: 2,
+      wrong: 0,
+      skipped: 1,
+      reached: 3,
+      unreached: 1,
+      ayahOutcomes: [],
+    });
+  });
+
+  test("finishing a clean partial recitation never charges the remaining tail as skipped", () => {
+    const partial = applyFinal(createSession(words.length), forms, "قل هو");
+    expect(partial.session.cursor).toBe(2);
+    const finished = finishSession(partial.session, forms);
+    expect(finished.cursor).toBe(2);
+    expect(finished.carry).toEqual([]);
+    expect(finished.results.slice(2).every((r) => r === undefined)).toBe(true);
+    const summary = summarize(words, finished);
+    expect(summary).toMatchObject({
+      correct: 2,
+      wrong: 0,
+      skipped: 0,
+      uncertain: 0,
+      total: 4,
+      reached: 2,
+      unreached: 2,
+      ayahOutcomes: [],
+    });
+  });
+});
+
+describe("self-correction and final substitutions", () => {
+  test("reconciles a self-correction across windows as one corrected event", () => {
+    const words = surahWords(load(112), 1, 4);
+    const forms = expectedForms(words);
+    const first = applyFinal(
+      createSession(words.length),
+      forms,
+      "قل هو الله واحد",
+    );
+    expect(first.newMistakes).toBe(0);
+    expect(first.session.cursor).toBe(3);
+    expect(first.session.carry).toEqual(["واحد"]);
+    expect(first.session.results.slice(3).every((r) => r === undefined)).toBe(
+      true,
+    );
+    expect(first.session.insertions).toEqual([]);
+
+    const second = applyFinal(first.session, forms, "احد");
+    expect(second.newMistakes).toBe(0);
+    expect(second.newUncertain).toBe(0);
+    expect(second.session.cursor).toBe(4);
+    expect(second.session.carry).toEqual([]);
+    expect(second.session.results[3]).toEqual({
+      status: "correct",
+      heard: "احد",
+      outcome: "self-corrected",
+      corrected: true,
+    });
+    expect(second.session.insertions).toEqual([
+      { before: 3, heard: "واحد", kind: "self-corrected" },
+    ]);
+
+    const continued = applyFinal(
+      second.session,
+      forms,
+      "الله الصمد لم يلد ولم يولد ولم يكن له كفوا احد",
+    );
+    expect(continued.newMistakes).toBe(0);
+    expect(continued.session.cursor).toBe(15);
+    expect(isFinished(continued.session)).toBe(true);
+    expect(continued.session.insertions).toEqual([
+      { before: 3, heard: "واحد", kind: "self-corrected" },
+    ]);
+    const summary = summarize(words, continued.session);
+    expect(summary).toMatchObject({
+      correct: 15,
+      wrong: 0,
+      skipped: 0,
+      uncertain: 0,
+      total: 15,
+      reached: 15,
+      unreached: 0,
+      accuracy: 100,
+      firstPassCorrect: 14,
+      added: 0,
+      repeated: 0,
+      selfCorrected: 1,
+    });
+    expect(summary.ayahOutcomes).toEqual([
+      { ayah: 1, clean: true },
+      { ayah: 2, clean: true },
+      { ayah: 3, clean: true },
+      { ayah: 4, clean: true },
+    ]);
+    expect(summary.mistakesByAyah).toEqual([]);
+    expect(summary.insertions).toEqual([
+      {
+        afterWordId: "112:1:3",
+        beforeWordId: "112:1:4",
+        beforeIndex: 3,
+        ayah: 1,
+        heard: "واحد",
+        kind: "self-corrected",
+      },
+    ]);
+  });
+
+  test("reconciles a self-correction inside one segment the same way", () => {
+    const words = surahWords(load(112), 1, 1);
+    const forms = expectedForms(words);
+    const applied = applyFinal(
+      createSession(words.length),
+      forms,
+      "قل هو الله واحد احد",
+    );
+    expect(applied.newMistakes).toBe(0);
+    expect(applied.session.cursor).toBe(4);
+    expect(applied.session.results[3]).toEqual({
+      status: "correct",
+      heard: "احد",
+      outcome: "self-corrected",
+      corrected: true,
+    });
+    expect(applied.session.insertions).toEqual([
+      { before: 3, heard: "واحد", kind: "self-corrected" },
+    ]);
+    const summary = summarize(words, applied.session);
+    expect(summary).toMatchObject({
+      correct: 4,
+      wrong: 0,
+      skipped: 0,
+      selfCorrected: 1,
+      added: 0,
+      repeated: 0,
+      firstPassCorrect: 3,
+      accuracy: 100,
+      ayahOutcomes: [{ ayah: 1, clean: true }],
+    });
+    expect(summary.mistakesByAyah).toEqual([]);
+  });
+
+  test("settles a final substitution when Finish arrives immediately", () => {
+    const words = surahWords(load(112), 1, 1);
+    const forms = expectedForms(words);
+    const beforeFinish = applyFinal(
+      createSession(words.length),
+      forms,
+      "قل هو الله واحد",
+    );
+    expect(beforeFinish.newMistakes).toBe(0);
+    expect(beforeFinish.session.cursor).toBe(3);
+    expect(beforeFinish.session.carry).toEqual(["واحد"]);
+    expect(beforeFinish.session.results[3]).toBeUndefined();
+
+    const finished = finishSession(beforeFinish.session, forms);
+    expect(finished.cursor).toBe(4);
+    expect(isFinished(finished)).toBe(true);
+    expect(finished.carry).toEqual([]);
+    expect(finished.results[3]).toEqual({
+      status: "wrong",
+      heard: "واحد",
+    });
+    const summary = summarize(words, finished);
+    expect(summary).toMatchObject({
+      correct: 3,
+      wrong: 1,
+      skipped: 0,
+      uncertain: 0,
+      total: 4,
+      reached: 4,
+      unreached: 0,
+      accuracy: 75,
+      firstPassCorrect: 3,
+      selfCorrected: 0,
+      added: 0,
+      repeated: 0,
+      ayahOutcomes: [{ ayah: 1, clean: false }],
+    });
+    expect(summary.mistakesByAyah[0]?.mistakes[0]).toMatchObject({
+      status: "wrong",
+      heard: "واحد",
+      outcome: "substituted",
+      errorType: "substituted",
+    });
+    expect(summary.firstMistake?.id).toBe("112:1:4");
+
+    const fullWords = surahWords(load(112), 1, 4);
+    const fullForms = expectedForms(fullWords);
+    const fullBefore = applyFinal(
+      createSession(fullWords.length),
+      fullForms,
+      "قل هو الله واحد",
+    );
+    const fullFinished = finishSession(fullBefore.session, fullForms);
+    expect(fullFinished.cursor).toBe(4);
+    expect(fullFinished.results[3]).toEqual({
+      status: "wrong",
+      heard: "واحد",
+    });
+    const fullSummary = summarize(fullWords, fullFinished);
+    expect(fullSummary).toMatchObject({
+      correct: 3,
+      wrong: 1,
+      skipped: 0,
+      unreached: 11,
+      accuracy: 75,
+      ayahOutcomes: [{ ayah: 1, clean: false }],
+    });
+  });
+});
+
+describe("ambiguity, repeats and jumps", () => {
+  test("does not latch a repeated Ar-Rahman refrain onto a later duplicate", () => {
+    for (const [from, to] of [
+      [47, 49],
+      [63, 65],
+    ] as const) {
+      const words = surahWords(load(55), from, to);
+      const forms = expectedForms(words);
+      const refrain = heardAyah(words, from);
+      const first = applyFinal(createSession(words.length), forms, refrain);
+      const refrainWords = words.filter((word) => word.ayah === from).length;
+      expect(first.newMistakes).toBe(0);
+      expect(first.session.cursor).toBe(refrainWords);
+
+      const repeated = applyFinal(first.session, forms, refrain);
+      expect(repeated.newMistakes).toBe(0);
+      expect(repeated.session.cursor).toBe(refrainWords);
+      expect(repeated.session.carry).toEqual([]);
+      const inserted = repeated.session.insertions.slice(
+        first.session.insertions.length,
+      );
+      expect(
+        inserted.every(
+          (ins) => ins.kind === "repeated" && ins.before === refrainWords,
+        ),
+      ).toBe(true);
+      expect(inserted.map((ins) => ins.heard)).toEqual(tokenize(refrain));
+
+      let session = repeated.session;
+      for (let ayah = from + 1; ayah <= to; ayah++) {
+        const applied = applyFinal(session, forms, heardAyah(words, ayah));
+        expect(applied.newMistakes).toBe(0);
+        session = applied.session;
+      }
+      expect(session.cursor).toBe(words.length);
+      expect(isFinished(session)).toBe(true);
+      const summary = summarize(words, finishSession(session, forms));
+      expect(summary).toMatchObject({
+        correct: words.length,
+        wrong: 0,
+        skipped: 0,
+        uncertain: 0,
+        added: 0,
+        repeated: 4,
+        unreached: 0,
+        accuracy: 100,
+        firstPassCorrect: words.length,
+      });
+      expect(summary.ayahOutcomes).toEqual(
+        [from, from + 1, to].map((ayah) => ({ ayah, clean: true })),
+      );
+    }
+  });
+
+  test("keeps the last reliable position when speech jumps to another ayah", () => {
+    const words = surahWords(load(112), 1, 4);
+    const forms = expectedForms(words);
+    const first = applyFinal(
+      createSession(words.length),
+      forms,
+      "قل هو الله احد",
+    );
+    expect(first.session.cursor).toBe(4);
+
+    const jump = applyFinal(first.session, forms, "ولم يكن له كفوا احد");
+    expect(jump.session.cursor).toBe(4);
+    expect(jump.newMistakes).toBe(0);
+    expect(jump.session.carry).toEqual(tokenize("ولم يكن له كفوا احد"));
+    expect(jump.session.results.slice(4).every((r) => r === undefined)).toBe(
+      true,
+    );
+    expect(jump.session.insertions).toEqual([]);
+    const summary = summarize(words, jump.session);
+    expect(summary).toMatchObject({
+      correct: 4,
+      wrong: 0,
+      skipped: 0,
+      uncertain: 0,
+      total: 15,
+      reached: 4,
+      unreached: 11,
+    });
+    expect(summary.ayahOutcomes).toEqual([{ ayah: 1, clean: true }]);
+    expect(alignWords(forms, tokenize("ولم يكن له كفوا احد")).matched).toBe(0);
+  });
+
+  test("absorbs restarts and overlapping boundary words without double credit or alerts", () => {
+    const words = surahWords(load(112), 1, 1);
+    const forms = expectedForms(words);
+    const pause = applyFinal(createSession(words.length), forms, "قل هو");
+    expect(pause.session.cursor).toBe(2);
+
+    const restart = applyFinal(pause.session, forms, "قل هو الله احد");
+    expect(restart.session.cursor).toBe(4);
+    expect(restart.newMistakes).toBe(0);
+    expect(restart.session.results).toEqual([
+      { status: "correct", heard: "قل" },
+      { status: "correct", heard: "هو" },
+      { status: "correct", heard: "الله" },
+      { status: "correct", heard: "احد" },
+    ]);
+    expect(restart.session.insertions).toEqual([
+      { before: 2, heard: "قل", kind: "repeated" },
+      { before: 2, heard: "هو", kind: "repeated" },
+    ]);
+    expect(summarize(words, restart.session)).toMatchObject({
+      correct: 4,
+      wrong: 0,
+      skipped: 0,
+      added: 0,
+      repeated: 2,
+      unreached: 0,
+      firstPassCorrect: 4,
+      accuracy: 100,
+      ayahOutcomes: [{ ayah: 1, clean: true }],
+    });
+
+    const mid = applyFinal(createSession(words.length), forms, "قل هو الله");
+    expect(mid.session.cursor).toBe(3);
+    const overlap = applyFinal(mid.session, forms, "الله احد");
+    expect(overlap.session.cursor).toBe(4);
+    expect(overlap.newMistakes).toBe(0);
+    expect(overlap.session.results).toEqual([
+      { status: "correct", heard: "قل" },
+      { status: "correct", heard: "هو" },
+      { status: "correct", heard: "الله" },
+      { status: "correct", heard: "احد" },
+    ]);
+    expect(overlap.session.insertions).toEqual([
+      { before: 3, heard: "الله", kind: "repeated" },
+    ]);
+    const overlapSummary = summarize(words, overlap.session);
+    expect(overlapSummary).toMatchObject({
+      correct: 4,
+      wrong: 0,
+      skipped: 0,
+      total: 4,
+      reached: 4,
+      unreached: 0,
+      added: 0,
+      repeated: 1,
+      firstPassCorrect: 4,
+      accuracy: 100,
+      ayahOutcomes: [{ ayah: 1, clean: true }],
+    });
+  });
+
+  test("follows Ayat al-Kursi across segments with a measured mistake and skip", () => {
+    const words = surahWords(load(2), 255, 255);
+    const forms = expectedForms(words);
+    const spoken = forms
+      .map((form, index) => {
+        if (index === 9) return null;
+        if (index === 6) return "القدوس";
+        return typeof form === "string" ? form : (form[0] ?? "");
+      })
+      .filter((token): token is string => token !== null);
+    let session = createSession(words.length);
+    let mistakes = 0;
+    for (let start = 0; start < spoken.length; start += 8) {
+      const applied = applyFinal(
+        session,
+        forms,
+        spoken.slice(start, start + 8).join(" "),
+      );
+      mistakes += applied.newMistakes;
+      session = applied.session;
+    }
+    expect(mistakes).toBe(2);
+    expect(session.cursor).toBe(50);
+    expect(isFinished(session)).toBe(true);
+    const summary = summarize(words, session);
+    expect(summary).toMatchObject({
+      correct: 48,
+      wrong: 1,
+      skipped: 1,
+      uncertain: 0,
+      total: 50,
+      reached: 50,
+      unreached: 0,
+      accuracy: 96,
+      firstPassCorrect: 48,
+      added: 0,
+      repeated: 0,
+      selfCorrected: 0,
+      ayahOutcomes: [{ ayah: 255, clean: false }],
+    });
+    expect(summary.firstMistake?.id).toBe("2:255:7");
+    expect(summary.mistakesByAyah[0]?.mistakes.map((m) => m.status)).toEqual([
+      "wrong",
+      "skipped",
+    ]);
+  });
+
+  test("unrelated audio does not invent matches or settle a skip", () => {
+    const words = surahWords(load(112), 1, 1);
+    const forms = expectedForms(words);
+    const noise = applyFinal(createSession(words.length), forms, "خطأ");
+    expect(noise.newMistakes).toBe(0);
+    expect(noise.session.cursor).toBe(0);
+    expect(noise.session.results.every((r) => r === undefined)).toBe(true);
+    const stopped = finishSession(noise.session, forms);
+    const summary = summarize(words, stopped);
+    expect(summary).toMatchObject({
+      correct: 0,
+      wrong: 0,
+      skipped: 0,
+      uncertain: 0,
+      total: 4,
+      reached: 0,
+      unreached: 4,
+      accuracy: 0,
+      firstPassCorrect: 0,
+      added: 1,
+      ayahOutcomes: [],
+    });
+  });
+});
+
+describe("low-confidence audio", () => {
+  const words = surahWords(load(112), 1, 4);
+  const forms = expectedForms(words);
+  const restText = "الله الصمد لم يلد ولم يولد ولم يكن له كفوا احد";
+
+  test("marks low-confidence matches uncertain and invites a repeat", () => {
+    const low = applyFinal(
+      createSession(words.length),
+      forms,
+      "قل هو الله احد",
+      { confidence: 0.2 },
+    );
+    expect(low.newMistakes).toBe(0);
+    expect(low.newUncertain).toBe(4);
+    expect(low.session.cursor).toBe(4);
+    expect(low.session.carry).toEqual([]);
+    expect(low.session.insertions).toEqual([]);
+    expect(low.session.results.slice(0, 4)).toEqual([
+      {
+        status: "uncertain",
+        heard: "قل",
+        outcome: "uncertain",
+        confidence: 0.2,
+      },
+      {
+        status: "uncertain",
+        heard: "هو",
+        outcome: "uncertain",
+        confidence: 0.2,
+      },
+      {
+        status: "uncertain",
+        heard: "الله",
+        outcome: "uncertain",
+        confidence: 0.2,
+      },
+      {
+        status: "uncertain",
+        heard: "احد",
+        outcome: "uncertain",
+        confidence: 0.2,
+      },
+    ]);
+    expect(low.session.results.slice(4).every((r) => r === undefined)).toBe(
+      true,
+    );
+
+    const partial = summarize(words, low.session);
+    expect(partial).toMatchObject({
+      correct: 0,
+      wrong: 0,
+      skipped: 0,
+      uncertain: 4,
+      total: 15,
+      reached: 4,
+      unreached: 11,
+      accuracy: 0,
+      firstPassCorrect: 0,
+      added: 0,
+      repeated: 0,
+      selfCorrected: 0,
+      ayahOutcomes: [{ ayah: 1, clean: false }],
+    });
+    expect(partial.firstMistake?.id).toBe("112:1:1");
+    expect(partial.mistakesByAyah).toHaveLength(1);
+    expect(partial.mistakesByAyah[0]?.mistakes.map((m) => m.status)).toEqual([
+      "uncertain",
+      "uncertain",
+      "uncertain",
+      "uncertain",
+    ]);
+
+    const continued = applyFinal(low.session, forms, restText);
+    expect(continued.newMistakes).toBe(0);
+    expect(continued.newUncertain).toBe(0);
+    expect(continued.session.cursor).toBe(15);
+    const summary = summarize(words, continued.session);
+    expect(summary).toMatchObject({
+      correct: 11,
+      wrong: 0,
+      skipped: 0,
+      uncertain: 4,
+      total: 15,
+      reached: 15,
+      unreached: 0,
+      accuracy: 73,
+      firstPassCorrect: 11,
+    });
+    expect(summary.ayahOutcomes).toEqual([
+      { ayah: 1, clean: false },
+      { ayah: 2, clean: true },
+      { ayah: 3, clean: true },
+      { ayah: 4, clean: true },
+    ]);
+  });
+
+  test("audio at or above the confidence threshold settles normally", () => {
+    const atThreshold = applyFinal(
+      createSession(words.length),
+      forms,
+      "قل هو الله احد",
+      { confidence: CONFIDENCE_THRESHOLD },
+    );
+    expect(atThreshold.newMistakes).toBe(0);
+    expect(atThreshold.newUncertain).toBe(0);
+    expect(atThreshold.session.results[0]).toEqual({
+      status: "correct",
+      heard: "قل",
+    });
+
+    const clear = applyFinal(createSession(words.length), forms, "قل هو", {
+      confidence: 0.9,
+    });
+    expect(clear.newMistakes).toBe(0);
+    expect(clear.newUncertain).toBe(0);
+    expect(clear.session.results[0]?.status).toBe("correct");
+  });
+});
+
+describe("basmala, optional intros, split words and muqatta'at in a session", () => {
+  test("counts the basmala as the opening ayah of Al-Fatihah", () => {
+    const words = surahWords(load(1), 1, 7);
+    const forms = expectedForms(words);
+    const fresh = createSession(words.length);
+    expect(previewInterim(fresh, forms, "بسم الله الرحمن الرحيم")).toEqual([
+      0, 1, 2, 3,
+    ]);
+
+    const direct = applyFinal(fresh, forms, "بسم الله الرحمن الرحيم");
+    expect(direct.newMistakes).toBe(0);
+    expect(direct.newUncertain).toBe(0);
+    expect(direct.session.cursor).toBe(4);
+    expect(words[direct.session.cursor]?.id).toBe("1:2:1");
+    expect(direct.session.results.slice(0, 4).map((r) => r?.status)).toEqual([
+      "correct",
+      "correct",
+      "correct",
+      "correct",
+    ]);
+    expect(direct.session.insertions).toEqual([]);
+    expect(summarize(words, direct.session)).toMatchObject({
+      correct: 4,
+      wrong: 0,
+      skipped: 0,
+      uncertain: 0,
+      total: 29,
+      reached: 4,
+      unreached: 25,
+      accuracy: 100,
+      firstPassCorrect: 4,
+      ayahOutcomes: [{ ayah: 1, clean: true }],
+    });
+
+    const intro = applyFinal(
+      createSession(words.length),
+      forms,
+      "اعوذ بالله من الشيطان الرجيم بسم الله الرحمن الرحيم",
+    );
+    expect(intro.newMistakes).toBe(0);
+    expect(intro.session.cursor).toBe(4);
+    expect(intro.session.insertions).toEqual([]);
+    expect(summarize(words, intro.session)).toMatchObject({
+      correct: 4,
+      total: 29,
+      reached: 4,
+      unreached: 25,
+      accuracy: 100,
+      firstPassCorrect: 4,
+      ayahOutcomes: [{ ayah: 1, clean: true }],
+    });
+  });
+
+  test("ignores optional ta'awwudh and basmala before a later passage", () => {
+    const words = surahWords(load(112), 1, 1);
+    const forms = expectedForms(words);
+    const applied = applyFinal(
+      createSession(words.length),
+      forms,
+      "اعوذ بالله من الشيطان الرجيم بسم الله الرحمن الرحيم قل هو الله احد",
+    );
+    expect(applied.newMistakes).toBe(0);
+    expect(applied.session.cursor).toBe(4);
+    expect(applied.session.results).toEqual([
+      { status: "correct", heard: "قل" },
+      { status: "correct", heard: "هو" },
+      { status: "correct", heard: "الله" },
+      { status: "correct", heard: "احد" },
+    ]);
+    expect(applied.session.insertions).toEqual([]);
+    expect(summarize(words, applied.session)).toMatchObject({
+      correct: 4,
+      wrong: 0,
+      skipped: 0,
+      added: 0,
+      repeated: 0,
+      selfCorrected: 0,
+      ayahOutcomes: [{ ayah: 1, clean: true }],
+    });
+  });
+
+  test("accepts muqatta'at letter names and split or joined imla'i words", () => {
+    const muqattaatWords = surahWords(load(2), 1, 1);
+    const muqattaatForms = expectedForms(muqattaatWords);
+    const letterNames = applyFinal(
+      createSession(muqattaatWords.length),
+      muqattaatForms,
+      "الف لام ميم",
+    );
+    expect(letterNames.newMistakes).toBe(0);
+    expect(letterNames.session.cursor).toBe(1);
+    expect(letterNames.session.results).toEqual([
+      { status: "correct", heard: "الف لام ميم" },
+    ]);
+    expect(summarize(muqattaatWords, letterNames.session)).toMatchObject({
+      correct: 1,
+      wrong: 0,
+      total: 1,
+      reached: 1,
+      unreached: 0,
+      accuracy: 100,
+      ayahOutcomes: [{ ayah: 1, clean: true }],
+    });
+
+    const bare = applyFinal(
+      createSession(muqattaatWords.length),
+      muqattaatForms,
+      "الم",
+    );
+    expect(bare.session.results).toEqual([{ status: "correct", heard: "الم" }]);
+
+    const words = surahWords(load(2), 21, 21);
+    const forms = expectedForms(words);
+    const split = applyFinal(
+      createSession(words.length),
+      forms,
+      "يا ايها الناس اعبدوا ربكم",
+    );
+    const joined = applyFinal(
+      createSession(words.length),
+      forms,
+      "ياايها الناس اعبدوا ربكم",
+    );
+    for (const applied of [split, joined]) {
+      expect(applied.newMistakes).toBe(0);
+      expect(applied.session.cursor).toBe(4);
+      expect(applied.session.results.slice(0, 4).map((r) => r?.status)).toEqual(
+        ["correct", "correct", "correct", "correct"],
+      );
+      expect(applied.session.insertions).toEqual([]);
+    }
+    expect(split.session.results[0]).toEqual({
+      status: "correct",
+      heard: "يا ايها",
+    });
+    expect(joined.session.results[0]).toEqual({
+      status: "correct",
+      heard: "ياايها",
+    });
+  });
+});
+
+describe("Al-Fatihah progress and partial runs", () => {
+  test("settles Al-Fatihah 1:1-7 continuously with progress after each ayah", () => {
+    const words = surahWords(load(1), 1, 7);
+    const forms = expectedForms(words);
+    const heard = tokenize(FATIHA);
+    expect(heard).toHaveLength(29);
+    let session = createSession(words.length);
+    const cursors: number[] = [];
+    let offset = 0;
+    for (let ayah = 1; ayah <= 7; ayah++) {
+      const count = words.filter((word) => word.ayah === ayah).length;
+      const segment = heard.slice(offset, offset + count).join(" ");
+      expect(previewInterim(session, forms, segment)).toEqual(
+        Array.from({ length: count }, (_, index) => offset + index),
+      );
+      const applied = applyFinal(session, forms, segment);
+      expect(applied.newMistakes).toBe(0);
+      expect(applied.newUncertain).toBe(0);
+      session = applied.session;
+      offset += count;
+      cursors.push(session.cursor);
+    }
+    expect(offset).toBe(29);
+    expect(cursors).toEqual([4, 8, 10, 13, 17, 20, 29]);
+    expect(isFinished(session)).toBe(true);
+    const summary = summarize(words, session);
+    expect(summary).toMatchObject({
+      correct: 29,
+      wrong: 0,
+      skipped: 0,
+      uncertain: 0,
+      total: 29,
+      reached: 29,
+      unreached: 0,
+      accuracy: 100,
+      firstPassCorrect: 29,
+      added: 0,
+      repeated: 0,
+      selfCorrected: 0,
+      mistakesByAyah: [],
+      firstMistake: null,
+    });
+    expect(summary.ayahOutcomes).toEqual(
+      [1, 2, 3, 4, 5, 6, 7].map((ayah) => ({ ayah, clean: true })),
+    );
+    expect(summary.insertions).toEqual([]);
+  });
+
+  test("a separate run stopping after 1:1 leaves 25 words unreached and one clean ayah", () => {
+    const words = surahWords(load(1), 1, 7);
+    const forms = expectedForms(words);
+    const applied = applyFinal(
+      createSession(words.length),
+      forms,
+      "بسم الله الرحمن الرحيم",
+    );
+    expect(applied.newMistakes).toBe(0);
+    expect(applied.session.cursor).toBe(4);
+    const summary = summarize(words, applied.session);
+    expect(summary).toMatchObject({
+      correct: 4,
+      wrong: 0,
+      skipped: 0,
+      uncertain: 0,
+      total: 29,
+      reached: 4,
+      unreached: 25,
+      accuracy: 100,
+      firstPassCorrect: 4,
+      added: 0,
+      repeated: 0,
+      selfCorrected: 0,
+      mistakesByAyah: [],
+      firstMistake: null,
+      ayahOutcomes: [{ ayah: 1, clean: true }],
+    });
+    const finished = finishSession(applied.session, forms);
+    expect(finished.cursor).toBe(4);
+    expect(summarize(words, finished)).toEqual(summary);
+  });
 });
