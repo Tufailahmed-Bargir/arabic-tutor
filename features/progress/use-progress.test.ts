@@ -60,3 +60,16 @@ test("an unsuccessful attempt neither unlocks a lesson nor wipes an earlier pass
   progressActions.completeLesson(FIRST, 30);
   expect(getProgress().completed[String(FIRST)]?.score).toBe(80);
 });
+
+test("video progress survives lesson changes, deduplicates replays and resets on reopening", () => {
+  const course = () => getProgress().videoCourses?.ml;
+  progressActions.watchVideo("ml", "a", 60, 0, 20);
+  progressActions.watchVideo("ml", "a", 60, 10, 25);
+  progressActions.setCourse("ml", "b", []);
+  expect(course()?.playback?.a?.ranges).toEqual([[0, 25]]);
+  progressActions.watchVideo("ml", "a", 60, 25, 60);
+  expect(course()?.current).toBe("b");
+  expect(course()?.done).toEqual(["a"]);
+  progressActions.setCourse("ml", "a", []);
+  expect(course()?.playback?.a).toBeUndefined();
+});

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 
 import { AlphabetPrimer } from "@/features/learn/alphabet-primer";
@@ -20,6 +21,12 @@ export default function LearnPage() {
           each lesson.
         </p>
       </header>
+      <Link
+        href="/pictures"
+        className="block rounded-xl border bg-emerald-50 p-4 font-medium text-emerald-950"
+      >
+        Picture vocabulary · بَيْت · bayt · house →
+      </Link>
       <AlphabetPrimer />
       <LessonList />
     </div>

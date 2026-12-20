@@ -292,10 +292,7 @@ export function buildPictureQuiz(
 ): ChoiceExercise[] {
   const rng = createRng(seed * 104729 + 17);
   const candidates = pictureWords(pool);
-  const words = shuffle(
-    candidates.length >= OPTION_COUNT ? candidates : PICTURE_POOL,
-    rng,
-  );
+  const words = shuffle(candidates, rng);
   // The same thing can appear in several lessons (house, water, bread…), so ask about it once.
   const askedImages = new Set<string>();
   const askedMeanings = new Set<string>();

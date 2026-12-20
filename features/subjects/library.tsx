@@ -1,4 +1,5 @@
 "use client";
+import { courseTime, durationLabel } from "./time";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import {
@@ -72,6 +73,7 @@ export function Library() {
       total: TOTAL_LESSONS,
       count: state ? completedCourseDays(state.completed).size : 0,
       unit: "lessons",
+      time: null,
     },
     ...courses.map((c) => ({
       title:
@@ -85,6 +87,7 @@ export function Library() {
       total: c.lessons.length,
       count: courseProgress(c, state?.videoCourses?.[c.slug]).count,
       unit: "videos",
+      time: courseTime(c, state?.videoCourses?.[c.slug]),
     })),
   ];
   return (
@@ -129,10 +132,16 @@ export function Library() {
                     : "Open course"}
               </strong>
             </div>
+            {c.time && (
+              <p className="mt-2 text-sm text-slate-600 tabular-nums">
+                {durationLabel(c.time.remaining)} left ·{" "}
+                {durationLabel(c.time.total)} total
+              </p>
+            )}
             <progress
               aria-label={c.title}
-              value={c.count}
-              max={c.total}
+              value={c.time ? c.time.total - c.time.remaining : c.count}
+              max={c.time?.total ?? c.total}
               className="mt-2 h-1.5 w-full overflow-hidden rounded-full accent-emerald-700"
             />
           </div>

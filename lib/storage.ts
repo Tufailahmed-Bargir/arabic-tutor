@@ -17,7 +17,22 @@ export const progressSchema = z.object({
   videoCourses: z
     .record(
       z.string(),
-      z.object({ current: z.string(), done: z.array(z.string()) }),
+      z.object({
+        current: z.string(),
+        done: z.array(z.string()),
+        playback: z
+          .record(
+            z.string(),
+            z.object({
+              position: z.number().nonnegative(),
+              ranges: z.array(
+                z.tuple([z.number().nonnegative(), z.number().nonnegative()]),
+              ),
+            }),
+          )
+          .optional()
+          .catch(undefined),
+      }),
     )
     .optional()
     .catch(undefined),

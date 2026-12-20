@@ -330,7 +330,7 @@ export function DashboardClient() {
           href="/pictures"
           className="hover:text-foreground underline-offset-4 hover:underline"
         >
-          Picture quiz
+          Picture vocabulary
         </Link>
         <span aria-hidden>·</span>
         <Link

@@ -38,7 +38,7 @@ const PRIMARY: NavItem[] = [
 const SECONDARY: NavItem[] = [
   { href: "/challenges", label: "Challenges", icon: Trophy },
   { href: "/phrases", label: "Phrasebook", icon: MessageSquareQuote },
-  { href: "/pictures", label: "Picture quiz", icon: ImageIcon },
+  { href: "/pictures", label: "Picture vocabulary", icon: ImageIcon },
   { href: "/hifz", label: "Hifz checker", icon: BookOpenCheck },
   { href: "/settings", label: "Settings", icon: Settings },
 ];

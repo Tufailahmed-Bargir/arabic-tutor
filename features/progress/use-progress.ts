@@ -1,5 +1,6 @@
 "use client";
 
+import { mergeRanges, covered } from "@/features/subjects/time";
 import { useSyncExternalStore } from "react";
 import { PASS_SCORE } from "@/features/learn/pass-score";
 import { getLesson } from "@/features/curriculum/lessons";
@@ -111,13 +112,41 @@ export const progressActions = {
       ),
     );
   },
+  watchVideo(
+    slug: string,
+    id: string,
+    length: number,
+    from: number,
+    to: number,
+  ) {
+    const state = current();
+    const old = state.videoCourses?.[slug];
+    if (old?.done.includes(id) || from < 0 || to <= from || to > length) return;
+    const ranges = mergeRanges(old?.playback?.[id]?.ranges ?? [], from, to);
+    const done = old?.done ?? [];
+    const finished = covered(ranges) >= length - 2;
+    const record = {
+      current: old?.current ?? id,
+      done: finished ? [...done, id] : done,
+      playback: { ...old?.playback, [id]: { position: to, ranges } },
+    };
+    commit({
+      ...state,
+      videoCourses: { ...state.videoCourses, [slug]: record },
+    });
+  },
   setCourse(slug: string, currentVideo: string, done: string[]) {
     const state = current();
+    const old = state.videoCourses?.[slug];
+    const playback = { ...old?.playback };
+    if (old?.done.includes(currentVideo) && !done.includes(currentVideo)) {
+      delete playback[currentVideo];
+    }
     commit({
       ...state,
       videoCourses: {
         ...state.videoCourses,
-        [slug]: { current: currentVideo, done },
+        [slug]: { playback, current: currentVideo, done },
       },
     });
   },

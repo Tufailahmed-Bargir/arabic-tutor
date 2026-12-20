@@ -1,5 +1,6 @@
 "use client";
 
+import { Gallery } from "./gallery";
 import { useMemo, useState } from "react";
 import { ImageIcon, RotateCcw, Trophy } from "lucide-react";
 import { toast } from "sonner";
@@ -80,6 +81,7 @@ function Results({
 
 export function PicturesClient() {
   const progress = useProgress();
+  const [selection, setSelection] = useState<Word[] | null>(null);
   const [everything, setEverything] = useState(false);
   const [round, setRound] = useState<number | null>(null);
   const [exercises, setExercises] = useState<ChoiceExercise[]>([]);
@@ -95,75 +97,90 @@ export function PicturesClient() {
   );
   if (!progress) return <PicturesSkeleton />;
 
-  function start() {
+  function start(chosen: Word[] | null = null) {
+    setSelection(chosen);
+    window.scrollTo({ top: 0 });
     const seed = Math.floor(Math.random() * 100_000) + 1;
     // Built once per round, so a progress update cannot reshuffle the quiz mid-way.
-    setExercises(buildPictureQuiz(pool, seed, QUESTIONS));
+    setExercises(buildPictureQuiz(chosen ?? pool, seed, QUESTIONS));
     setScore(null);
     setRound(seed);
   }
 
   if (round !== null && score) {
     return (
-      <Results
-        score={score}
-        onAgain={() => {
-          start();
-        }}
-      />
+      <>
+        <Button variant="outline" onClick={() => setRound(null)}>
+          Back to pictures
+        </Button>
+        <Results
+          score={score}
+          onAgain={() => {
+            start(selection);
+          }}
+        />
+      </>
     );
   }
 
   if (round !== null) {
     return (
-      <ExerciseRunner
-        key={round}
-        exercises={exercises}
-        label="Picture quiz"
-        autoPlayAudio
-        finishLabel="See my score"
-        onFinish={(results) => {
-          const result = scoreResults(results);
-          progressActions.recordActivity();
-          toast.success(`Picture quiz: ${result.percent}%`);
-          setScore(result);
-        }}
-      />
+      <>
+        <Button variant="outline" onClick={() => setRound(null)}>
+          Back to pictures
+        </Button>
+        <ExerciseRunner
+          key={round}
+          exercises={exercises}
+          label="Picture quiz"
+          autoPlayAudio
+          finishLabel="See my score"
+          onFinish={(results) => {
+            const result = scoreResults(results);
+            progressActions.recordActivity();
+            toast.success(`Picture quiz: ${result.percent}%`);
+            setScore(result);
+          }}
+        />
+      </>
     );
   }
 
   return (
-    <Card className="via-card to-card bg-gradient-to-br from-violet-500/10">
-      <CardContent className="space-y-5">
-        <div className="flex items-start gap-4">
-          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-violet-500/10 text-violet-500">
-            <ImageIcon className="size-5" aria-hidden />
-          </span>
-          <div className="space-y-1">
-            <h2 className="font-semibold tracking-tight">
-              {QUESTIONS} questions, three ways to play
-            </h2>
-            <p className="text-muted-foreground text-sm">
-              Pick the Arabic word for a photo, find the photo for an Arabic
-              word, or listen and choose the picture. {pool.length} pictures are
-              in your pool.
-            </p>
+    <>
+      <Gallery onQuiz={start} />
+      <Card className="via-card to-card bg-gradient-to-br from-violet-500/10">
+        <CardContent className="space-y-5">
+          <div className="flex items-start gap-4">
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-violet-500/10 text-violet-500">
+              <ImageIcon className="size-5" aria-hidden />
+            </span>
+            <div className="space-y-1">
+              <h2 className="font-semibold tracking-tight">
+                {QUESTIONS} questions, three ways to play
+              </h2>
+              <p className="text-muted-foreground text-sm">
+                Pick the Arabic word for a photo, find the photo for an Arabic
+                word, or listen and choose the picture. {pool.length} pictures
+                are in your pool.
+              </p>
+            </div>
           </div>
-        </div>
-        <div className="flex items-center gap-3">
-          <Switch
-            id="all-pictures"
-            checked={everything}
-            onCheckedChange={setEverything}
-          />
-          <label htmlFor="all-pictures" className="text-sm">
-            Include words from lessons I have not done yet
-          </label>
-        </div>
-        <Button size="lg" onClick={start} disabled={pool.length < 4}>
-          Start the quiz
-        </Button>
-      </CardContent>
-    </Card>
+          <div className="flex items-center gap-3">
+            <Switch
+              id="all-pictures"
+              checked={everything}
+              onCheckedChange={setEverything}
+            />
+            <label htmlFor="all-pictures" className="text-sm">
+              Include words from lessons I have not done yet
+            </label>
+          </div>
+          <Button size="lg" onClick={() => start()} disabled={pool.length < 4}>
+            Start the quiz
+          </Button>
+        </CardContent>
+      </Card>
+    </>
   );
 }

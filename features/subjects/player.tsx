@@ -1,4 +1,6 @@
 "use client";
+import { Video } from "./video";
+import { courseTime, durationLabel } from "./time";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -31,6 +33,7 @@ export function Player({ course }: { course: Course }) {
     progress?.videoCourses?.[slug],
   );
   const lesson = lessons[index];
+  const time = courseTime(course, progress?.videoCourses?.[slug]);
   const inPath = studyPath.includes(slug);
   const companion =
     slug === "generative-ai"
@@ -86,6 +89,16 @@ export function Player({ course }: { course: Course }) {
           Original playlist <ExternalLink size={14} />
         </a>
       </div>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-sm tabular-nums">
+        <strong>{durationLabel(time.remaining)} left</strong>
+        <span>{durationLabel(time.total)} total at 1×</span>
+        <progress
+          aria-label="Video time completed"
+          className="h-2 w-full accent-emerald-700"
+          value={time.total - time.remaining}
+          max={time.total}
+        />
+      </div>
       {inPath && (
         <nav
           aria-label="Suggested NPTEL study order"
@@ -112,15 +125,7 @@ export function Player({ course }: { course: Course }) {
           className="min-w-0 overflow-hidden rounded-2xl border bg-white"
         >
           {progress ? (
-            <iframe
-              key={lesson.id}
-              className="aspect-video w-full bg-black"
-              title={lesson.title}
-              src={"https://www.youtube-nocookie.com/embed/" + lesson.id}
-              allow="encrypted-media; picture-in-picture; fullscreen"
-              allowFullScreen
-              referrerPolicy="strict-origin-when-cross-origin"
-            />
+            <Video key={lesson.id} lesson={lesson} slug={slug} />
           ) : (
             <Skeleton className="aspect-video w-full" />
           )}

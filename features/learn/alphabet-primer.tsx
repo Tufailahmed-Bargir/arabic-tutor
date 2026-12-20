@@ -1,4 +1,6 @@
 "use client";
+import { getWordImage } from "@/features/curriculum/images";
+import { WordPicture } from "@/components/word-picture";
 import { useState } from "react";
 import { LETTERS } from "@/features/curriculum/alphabet";
 import { ALPHABET_LESSONS } from "@/features/curriculum/lessons";
@@ -76,25 +78,37 @@ function Group({ index, next }: { index: number; next: () => void }) {
             <MixedText text={lesson.grammar?.body ?? ""} />
           </p>
           <ul className="grid gap-3 sm:grid-cols-2">
-            {cards.map(({ word, answer, forms, clue }) => (
-              <li key={word.id} className="rounded-xl border p-4">
-                <p className="font-arabic text-3xl" dir="rtl" lang="ar">
-                  {answer} {forms.join("  ")}
-                </p>
-                <p className="my-2 text-sm">{clue}</p>
-                <div className="flex flex-wrap items-center gap-2">
-                  <SpeakButton text={word.ar} label={"Hear " + word.tr} />
-                  <span lang="ar" dir="rtl" className="font-arabic text-xl">
-                    {word.ar}
-                  </span>
-                  {letters.length > 0 && (
-                    <span className="text-sm">
-                      {word.tr} · {word.en}
-                    </span>
+            {cards.map(({ word, answer, forms, clue }) => {
+              const image = getWordImage(word.id, "large");
+              return (
+                <li key={word.id} className="rounded-xl border p-4">
+                  {image && (
+                    <WordPicture
+                      image={image}
+                      alt={word.en}
+                      size={500}
+                      sizes="(min-width:640px) 320px, 80vw"
+                      className="aspect-video w-full rounded-lg"
+                    />
                   )}
-                </div>
-              </li>
-            ))}
+                  <p className="font-arabic text-3xl" dir="rtl" lang="ar">
+                    {answer} {forms.join("  ")}
+                  </p>
+                  <p className="my-2 text-sm">{clue}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <SpeakButton text={word.ar} label={"Hear " + word.tr} />
+                    <span lang="ar" dir="rtl" className="font-arabic text-xl">
+                      {word.ar}
+                    </span>
+                    {letters.length > 0 && (
+                      <span className="text-sm">
+                        {word.tr} · {word.en}
+                      </span>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
           <Button onClick={() => setQuestion(0)}>Check my reading</Button>
         </>
