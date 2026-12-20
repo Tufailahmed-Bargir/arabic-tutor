@@ -53,13 +53,12 @@ export function RecitePanel({
     );
   }
 
-  const { session, interim, heard, status, start, stop, pause, resume } =
+  const { local, session, interim, heard, status, start, stop, pause, resume } =
     useRecitation({
       words,
       onComplete: complete,
       onError: (message) => {
         setError(message);
-        toast.error(message);
       },
     });
 
@@ -144,6 +143,16 @@ export function RecitePanel({
           </Button>
         )}
       </div>
+      {local && !summary && (
+        <p
+          role="status"
+          className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-950"
+        >
+          Offline Arabic recognition · Recite one ayah at a time. Pause briefly
+          between ayat for the highlights to update. Finish checks the last
+          phrase.
+        </p>
+      )}
       {error && (
         <p role="alert" className="text-destructive text-sm">
           {error}

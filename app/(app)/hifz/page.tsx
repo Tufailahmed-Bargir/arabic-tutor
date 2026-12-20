@@ -48,10 +48,9 @@ export default function HifzPage() {
           (Quran Foundation), shown in the Amiri Quran typeface.
         </p>
         <p>
-          Recitation is heard by your browser’s built-in speech recognition. In
-          Chrome and Edge the audio is sent to the browser maker’s speech
-          service. It is a general Arabic recogniser rather than one trained on
-          Quran recitation, so treat its marks as a guide.{" "}
+          On a configured desktop, offline recognition keeps audio on this PC.
+          Otherwise, your browser may send speech to its recognition service.
+          Automatic marks are a guide.{" "}
           <Link href="/credits" className="underline underline-offset-4">
             Credits
           </Link>

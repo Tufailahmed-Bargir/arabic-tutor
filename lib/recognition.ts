@@ -107,6 +107,7 @@ export interface StreamHandlers {
 }
 
 export interface ArabicStream {
+  cancel?: () => void;
   /** Stops listening; resolves once any last segment has been delivered. */
   stop: () => Promise<void>;
 }

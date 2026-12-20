@@ -2,7 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { streamArabic, type ArabicStream } from "@/lib/recognition";
+import { hasLocalSpeech, localSpeech } from "./local-speech";
+import {
+  streamArabic,
+  type StreamHandlers,
+  type ArabicStream,
+} from "@/lib/recognition";
 import {
   applyFinal,
   createSession,
@@ -26,7 +31,9 @@ const ERROR_MESSAGES: Record<string, string> = {
     "Your browser's speech service is turned off. Enable it, or try Chrome or Edge.",
   "audio-capture": "No microphone could be started on this device.",
   network:
-    "Speech recognition needs an internet connection in this browser. Check your connection and try again.",
+    "Your browser’s speech service couldn’t connect. Open My Learning on your PC for offline recognition.",
+  "local-failed":
+    "Local recognition stopped. Check that the desktop app is running, then resume from the last highlighted word.",
   "language-not-supported":
     "Your browser's speech service doesn't support Arabic. Try Chrome or Edge.",
 };
@@ -66,6 +73,7 @@ export function useRecitation({
   const [heard, setHeard] = useState("");
   const [status, setStatus] = useState<RecitationStatus>("idle");
 
+  const [local, setLocal] = useState(false);
   const sessionRef = useRef(session);
   const streamRef = useRef<ArabicStream | null>(null);
   const finishingRef = useRef(false);
@@ -87,10 +95,22 @@ export function useRecitation({
       const run = generation.current;
       setStatus("stopping");
       const stream = streamRef.current;
-      streamRef.current = null;
       await stream?.stop();
       if (run !== generation.current) return;
+      streamRef.current = null;
       generation.current++;
+      if (
+        !pause &&
+        !sessionRef.current.cursor &&
+        !sessionRef.current.carry.length
+      ) {
+        finishingRef.current = false;
+        setStatus("idle");
+        callbacks.current.onError(
+          "No Arabic speech detected. Check your microphone and try again.",
+        );
+        return;
+      }
       setInterim([]);
       if (pause && !isFinished(sessionRef.current)) {
         finishingRef.current = false;
@@ -109,7 +129,15 @@ export function useRecitation({
     async (resume = false) => {
       const run = ++generation.current;
       setStatus("starting");
-      const micError = await ensureMicrophone();
+      const offline = await hasLocalSpeech().catch(() => null);
+      if (run !== generation.current) return;
+      setLocal(offline === true);
+      const micError =
+        offline === null
+          ? "Couldn’t reach the local speech checker. Reopen My Learning and try again."
+          : offline
+            ? null
+            : await ensureMicrophone();
       if (run !== generation.current) return;
       if (micError) {
         setStatus(resume ? "paused" : "idle");
@@ -123,7 +151,7 @@ export function useRecitation({
       setHeard("");
 
       let failed = false;
-      const stream = streamArabic({
+      const handlers: StreamHandlers = {
         onFinal(text) {
           if (run !== generation.current) return;
           setHeard(text);
@@ -145,7 +173,17 @@ export function useRecitation({
           );
         },
         onError(error) {
-          if (run !== generation.current || finishingRef.current) return;
+          if (run !== generation.current) return;
+          if (offline) {
+            generation.current++;
+            streamRef.current = null;
+            finishingRef.current = false;
+            setInterim([]);
+            setStatus(sessionRef.current.cursor || resume ? "paused" : "idle");
+            callbacks.current.onError(ERROR_MESSAGES[error] ?? FALLBACK_ERROR);
+            return;
+          }
+          if (finishingRef.current) return;
           failed = true;
           streamRef.current = null;
           callbacks.current.onError(ERROR_MESSAGES[error] ?? FALLBACK_ERROR);
@@ -157,8 +195,21 @@ export function useRecitation({
             setInterim([]);
           }
         },
-      });
-      if (failed || run !== generation.current) return;
+      };
+      const stream = offline
+        ? await localSpeech(handlers).catch((e: unknown) => {
+            handlers.onError(
+              e instanceof DOMException && e.name === "NotAllowedError"
+                ? "not-allowed"
+                : "audio-capture",
+            );
+            return null;
+          })
+        : streamArabic(handlers);
+      if (failed || run !== generation.current) {
+        stream?.cancel?.();
+        return;
+      }
       if (!stream) {
         setStatus("idle");
         callbacks.current.onError(
@@ -177,13 +228,15 @@ export function useRecitation({
     () => () => {
       generation.current++;
       finishingRef.current = true;
-      void streamRef.current?.stop();
+      if (streamRef.current?.cancel) streamRef.current.cancel();
+      else void streamRef.current?.stop();
       streamRef.current = null;
     },
     [words],
   );
 
   return {
+    local,
     session,
     interim,
     heard,

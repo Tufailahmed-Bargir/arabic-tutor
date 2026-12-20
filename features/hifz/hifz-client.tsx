@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import { AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 
+import { localHost } from "./local-speech";
 import { isRecognitionSupported } from "@/lib/recognition";
 import { fetchSurahFile, surahWords } from "./quran";
 import { RecitePanel } from "./recite-panel";
@@ -22,7 +23,7 @@ export function HifzClient() {
   // Speech support is only known in the browser; assume it during server render.
   const supported = useSyncExternalStore(
     noop,
-    isRecognitionSupported,
+    () => isRecognitionSupported() || localHost(),
     () => true,
   );
   const [stage, setStage] = useState<Stage>({ kind: "setup" });
